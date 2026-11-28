@@ -225,3 +225,39 @@ function getXsrfToken() {
   const cookie = document.cookie.split('; ').find((entry) => entry.startsWith('XSRF-TOKEN='))
   return cookie ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length)) : ''
 }
+
+export interface ManagerClientOption {
+  id: number
+  name: string
+  email: string | null
+  phone: string | null
+  is_active: boolean
+  last_project_at: string | null
+}
+
+export interface CreatedManagerProject {
+  project: { id: number; code: string; name: string; price: number; status: string; client_name: string | null }
+  invoice: { id: number; invoice_number: string; total: number; status: string; due_date: string | null }
+}
+
+export async function getManagerClientOptions(): Promise<ManagerClientOption[]> {
+  return getManagerPackageData<ManagerClientOption[]>('/api/v1/manager/clients')
+}
+
+export async function getAllActiveManagerPackages(): Promise<ManagerPackage[]> {
+  const all: ManagerPackage[] = []
+  let page = 1
+  let last: number
+  do {
+    const result = await getManagerPackages(page, true)
+    all.push(...result.data)
+    last = result.meta.last_page
+    page += 1
+  } while (page <= last && page <= 20)
+  return all
+}
+
+export async function createManagerProject(input: { package_id: number; client_id: number; name: string }): Promise<CreatedManagerProject> {
+  const payload = await managerPackageRequest<{ data: CreatedManagerProject }>('/api/v1/manager/projects', { method: 'POST', body: input })
+  return payload.data
+}

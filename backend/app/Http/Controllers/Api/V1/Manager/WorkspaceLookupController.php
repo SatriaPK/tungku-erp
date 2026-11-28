@@ -11,9 +11,16 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class WorkspaceLookupController extends Controller
 {
-    public function clients(): AnonymousResourceCollection
+    public function clients(): \Illuminate\Http\JsonResponse
     {
-        return UserResource::collection(User::query()->where('role', 'client')->orderBy('name')->get());
+        $clients = User::query()->where('role', 'client')->orderBy('name')->get();
+        $lastUsed = \App\Models\Project::query()->selectRaw('client_id, max(created_at) as last_at')
+            ->whereIn('client_id', $clients->pluck('id'))->groupBy('client_id')->pluck('last_at', 'client_id');
+
+        return response()->json(['data' => $clients->map(fn (User $c) => (new UserResource($c))->resolve() + [
+            'is_active' => (bool) $c->is_active,
+            'last_project_at' => $lastUsed[$c->id] ?? null,
+        ])->values()]);
     }
 
     public function invoices(): AnonymousResourceCollection

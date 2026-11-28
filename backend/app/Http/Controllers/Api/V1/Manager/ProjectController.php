@@ -2,11 +2,17 @@
 
 namespace App\Http\Controllers\Api\V1\Manager;
 
+use App\Actions\Project\CreateProjectFromPackage;
 use App\Actions\Project\LoadProjectCardProgress;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Manager\ProjectIndexRequest;
 use App\Http\Resources\Manager\ProjectIndexResource;
+use App\Models\Package;
 use App\Models\Project;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use InvalidArgumentException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -45,5 +51,28 @@ class ProjectController extends Controller
         app(LoadProjectCardProgress::class)->execute($projects->getCollection(), $stageValue);
 
         return ProjectIndexResource::collection($projects);
+    }
+
+    /**
+     * Create a project for a client from a package, with an issued invoice.
+     */
+    public function store(Request $request, CreateProjectFromPackage $action): JsonResponse
+    {
+        $data = $request->validate([
+            'package_id' => ['required', 'integer', 'exists:packages,id'],
+            'client_id' => ['required', 'integer', 'exists:users,id'],
+            'name' => ['required', 'string', 'max:120'],
+        ]);
+
+        try {
+            $result = $action->execute($request->user(), Package::findOrFail($data['package_id']), User::findOrFail($data['client_id']), $data['name']);
+        } catch (InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['data' => [
+            'project' => $result['project']->only(['id', 'code', 'name', 'price']) + ['status' => $result['project']->status?->value, 'client_name' => $result['project']->client?->name],
+            'invoice' => $result['invoice']->only(['id', 'invoice_number', 'total']) + ['status' => $result['invoice']->status?->value, 'due_date' => $result['invoice']->due_date?->toDateString()],
+        ]], 201);
     }
 }
