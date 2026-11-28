@@ -60,3 +60,26 @@ test('historically used legacy coupon remains unavailable', function () {
     $package = Package::factory()->manualPrice(1000000)->create();
     $this->actingAs($client)->postJson('/api/v1/client/coupons/preview', ['coupon_code' => 'STUDIO10', 'package_id' => $package->id])->assertUnprocessable();
 });
+
+test('coupon history of a khusus coupon includes its child codes with client and package names', function () {
+    $manager = User::factory()->manager()->create();
+    $client = User::factory()->client()->create(['name' => 'Klien Riwayat']);
+    $package = Package::factory()->manualPrice(1000000)->create(['name' => 'Paket Riwayat']);
+    $parent = Coupon::create(couponData(['code' => 'INDUK1', 'kind' => 'parent']));
+    $child = Coupon::create(couponData(['code' => 'ANAK1', 'kind' => 'child', 'parent_id' => $parent->id]));
+    $other = Coupon::create(couponData(['code' => 'LAIN1']));
+    $invoice = Invoice::factory()->create(['client_id' => $client->id]);
+    \App\Models\InvoiceItem::factory()->create(['invoice_id' => $invoice->id, 'package_id' => $package->id]);
+    foreach ([$child, $other] as $coupon) {
+        \App\Models\CouponRedemption::create(['coupon_id' => $coupon->id, 'client_id' => $client->id, 'invoice_id' => $invoice->id, 'status' => 'redeemed', 'discount_amount' => 50000, 'rule_snapshot' => ['code' => $coupon->code], 'redeemed_at' => now()]);
+    }
+
+    $this->actingAs($manager)->getJson("/api/v1/manager/coupon-history?coupon_id={$parent->id}&include_children=1")
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.coupon.code', 'ANAK1')
+        ->assertJsonPath('data.0.client_name', 'Klien Riwayat')
+        ->assertJsonPath('data.0.package_name', 'Paket Riwayat');
+
+    $this->getJson("/api/v1/manager/coupon-history?coupon_id={$parent->id}")->assertOk()->assertJsonCount(0, 'data');
+});

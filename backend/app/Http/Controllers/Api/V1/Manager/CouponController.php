@@ -96,10 +96,38 @@ class CouponController extends Controller
 
     public function history(Request $request)
     {
-        $data = $request->validate(['coupon_id' => ['nullable', 'uuid']]);
+        $data = $request->validate([
+            'coupon_id' => ['nullable', 'uuid'],
+            // A "Khusus" (parent) coupon is used through its child codes, so its history
+            // includes every redemption of those codes.
+            'include_children' => ['nullable', 'boolean'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+        $couponId = $data['coupon_id'] ?? null;
 
-        return response()->json(CouponRedemption::query()
-            ->when($data['coupon_id'] ?? null, fn ($q, $id) => $q->where('coupon_id', $id))
-            ->with('coupon:id,code,name,parent_id')->latest()->paginate(30));
+        $page = CouponRedemption::query()
+            ->when($couponId, function ($q) use ($couponId, $request) {
+                $request->boolean('include_children')
+                    ? $q->where(fn ($inner) => $inner->where('coupon_id', $couponId)->orWhereIn('coupon_id', Coupon::where('parent_id', $couponId)->select('id')))
+                    : $q->where('coupon_id', $couponId);
+            })
+            ->with(['coupon:id,code,name,parent_id', 'client:id,name', 'invoice.items.package:id,name'])
+            ->latest()
+            ->paginate($data['per_page'] ?? 30);
+
+        $page->through(function (CouponRedemption $row) {
+            $items = $row->invoice?->items ?? collect();
+            $packageItem = $items->first(fn ($item) => $item->package !== null);
+            $data = $row->toArray();
+            unset($data['invoice'], $data['client']);
+
+            return $data + [
+                'client_name' => $row->client?->name,
+                'package_name' => $packageItem?->package?->name ?? $items->first()?->description,
+                'used_at' => ($row->redeemed_at ?? $row->created_at)?->toIso8601String(),
+            ];
+        });
+
+        return response()->json($page);
     }
 }

@@ -21,4 +21,14 @@ class CouponRedemption extends Model
     {
         return $this->belongsTo(Coupon::class);
     }
+
+    public function client(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'client_id');
+    }
+
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class);
+    }
 }
