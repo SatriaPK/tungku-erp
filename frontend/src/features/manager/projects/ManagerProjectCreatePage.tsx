@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ManagerSideNav, UpperNavBar } from '../../../components/layout'
-import { Button, Icon } from '../../../components/ui'
+import { Badge, Button, Icon } from '../../../components/ui'
 import { getCurrentUser } from '../../../lib/auth-api'
 import { createManagerProject, getAllActiveManagerPackages, getManagerClientOptions } from '../../../lib/manager-packages-api'
 import type { CreatedManagerProject, ManagerClientOption, ManagerPackage } from '../../../lib/manager-packages-api'
@@ -16,6 +16,7 @@ const STAGES: { key: StageKey; label: string }[] = [
   { key: 'mastering', label: 'Mastering' },
 ]
 
+const STAGE_ICON = { recording: 'microphone', editing: 'scissors', mixing: 'sliders', mastering: 'activity' } as const
 const rupiah = (value: number) => `Rp${new Intl.NumberFormat('id-ID').format(value)}`
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || '?'
 const stagesOf = (pkg: ManagerPackage): StageKey[] => STAGES.filter((s) => pkg[`include_${s.key}`]).map((s) => s.key)
@@ -25,7 +26,7 @@ function Avatar({ name }: { name: string }) {
 }
 
 function StageChips({ pkg }: { pkg: ManagerPackage }) {
-  return <div className="pc-chips">{stagesOf(pkg).map((s) => <span className={`pc-chip pc-chip--${s}`} key={s}>{STAGES.find((x) => x.key === s)?.label}</span>)}</div>
+  return <div className="pc-chips">{stagesOf(pkg).map((s) => <Badge icon={STAGE_ICON[s]} key={s} tone={s}>{STAGES.find((x) => x.key === s)?.label}</Badge>)}</div>
 }
 
 function PackageMeta({ pkg }: { pkg: ManagerPackage }) {
