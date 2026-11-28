@@ -39,7 +39,7 @@ function CopyButton({ value, label = 'Salin kode' }: { value: string; label?: st
 }
 
 function CodeChip({ code }: { code: string }) {
-  return <span className="coupon-chip"><span>{code}</span><CopyButton value={code} /></span>
+  return <span className="coupon-chip" title={code}><span>{code}</span><CopyButton value={code} /></span>
 }
 
 function Modal({ title, open, onClose, children, wide }: { title: string; open: boolean; onClose: () => void; children: ReactNode; wide?: boolean }) {
@@ -214,7 +214,7 @@ export default function ManagerCouponsPage() {
           </div>
         </div>
         {fetching ? <p role="status" className="coupon-muted">Memuat kupon...</p> : loadError ? <div role="alert" className="coupon-empty-small"><p>{loadError}</p><Button onClick={() => void load()}>Coba Lagi</Button></div> : !visible.length ? <div className="coupon-empty-small"><h3>{mainCoupons.length ? 'Kupon tidak ditemukan' : 'Belum ada kupon'}</h3><p className="coupon-muted">{mainCoupons.length ? 'Coba kata kunci atau filter lain.' : 'Buat kupon pertama untuk promo studio.'}</p></div> :
-          <div className="coupon-table-wrap"><table className="coupon-table coupon-table--list"><thead><tr><th>Nama Kupon</th><th>Jenis</th><th>Kode Kupon</th><th>Tanggal Kadaluarsa</th><th>Status</th><th><span className="sr-only">Aksi</span></th></tr></thead>
+          <div className="coupon-table-wrap"><table className="coupon-table coupon-table--list"><thead><tr><th>Nama Kupon</th><th>Jenis</th><th>Kode Kupon</th><th>Tanggal Kadaluarsa</th><th>Status</th><th><span className="coupon-sr-only">Aksi</span></th></tr></thead>
             <tbody>{pageRows.map(coupon => <tr key={coupon.id} className={selected?.id === coupon.id ? 'is-selected' : ''} onClick={() => setSelectedId(coupon.id)}>
               <td><button type="button" className="coupon-link" onClick={() => setSelectedId(coupon.id)}>{coupon.name}</button></td>
               <td>{kindLabel(coupon)}</td>
@@ -304,6 +304,6 @@ export default function ManagerCouponsPage() {
 
 function CodesTable({ codes, coupon, busy, onToggle }: { codes: Coupon[]; coupon: Coupon; busy: boolean; onToggle: (child: Coupon) => void }) {
   if (!codes.length) return <p className="coupon-muted coupon-empty-small">Belum ada kode. Klik “Buat Kode Baru”.</p>
-  return <div className="coupon-table-wrap"><table className="coupon-table"><thead><tr><th>No.</th><th>Kode Kupon</th><th>Status</th><th>Potongan</th><th><span className="sr-only">Aksi</span></th></tr></thead>
+  return <div className="coupon-table-wrap"><table className="coupon-table"><thead><tr><th>No.</th><th>Kode Kupon</th><th>Status</th><th>Potongan</th><th><span className="coupon-sr-only">Aksi</span></th></tr></thead>
     <tbody>{codes.map((child, index) => { const used = (child.used ?? 0) >= 1; return <tr key={child.id}><td>{index + 1}</td><td><CodeChip code={child.code} /></td><td className={used ? 'coupon-positive' : ''}>{used ? 'Redeemed' : child.enabled ? 'Unredeemed' : 'Nonaktif'}</td><td className="coupon-positive">{discountLabel(coupon)}</td><td><RowMenu items={[{ label: 'Salin kode', onSelect: () => void navigator.clipboard?.writeText(child.code) }, { label: child.enabled ? 'Nonaktifkan kode' : 'Aktifkan kode', onSelect: () => onToggle(child), disabled: busy || used }]} /></td></tr> })}</tbody></table></div>
 }

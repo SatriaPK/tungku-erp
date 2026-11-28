@@ -43,7 +43,10 @@
 .coupon-link:hover { text-decoration: underline; }
 .coupon-link--icon { display: inline-flex; align-items: center; gap: 6px; color: var(--ts-on-surface); }
 .coupon-link--icon svg { color: var(--ts-primary); }
-.coupon-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 8px; border-radius: 6px; background: var(--ts-background); font-size: 11px; font-weight: 600; letter-spacing: .3px; }
+.coupon-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 8px; border-radius: 6px; background: var(--ts-background); font-size: 11px; font-weight: 600; letter-spacing: .3px; white-space: nowrap; }
+.coupon-detail .coupon-chip { font-size: 10px; letter-spacing: 0; }
+.coupon-detail .coupon-chip > span { max-width: 128px; overflow: hidden; text-overflow: ellipsis; }
+.coupon-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; }
 .coupon-copy, .coupon-icon-button { display: inline-grid; place-items: center; border: 0; background: none; color: var(--ts-on-surface-variant); cursor: pointer; border-radius: 6px; }
 .coupon-copy { width: 22px; height: 22px; }
 .coupon-icon-button { width: 30px; height: 30px; }
