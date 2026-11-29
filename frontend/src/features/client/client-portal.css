@@ -215,8 +215,21 @@
 .client-recommendations > p { line-height: 1.6; margin-block: 12px; }
 .client-recommendations > button { margin-block: 16px; }
 .client-recommendation-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
-.client-recommendation-grid article { padding: 20px; background: #fbf8f6; border-radius: 12px; overflow-wrap: anywhere; }
-.client-recommendation-grid li { margin-block: 8px; }
+.client-recommendation-grid article { display: flex; flex-direction: column; gap: 10px; padding: 20px; background: #fbf8f6; border: 1px solid transparent; border-radius: 12px; overflow-wrap: anywhere; }
+.client-recommendation-grid article.is-best { background: #fff; border-color: #cf4436; box-shadow: 0 6px 20px rgba(207, 68, 54, .12); }
+.client-recommendation-grid h3 { margin: 0; }
+.client-recommendation-grid ul { margin: 0; padding-left: 18px; font-size: 14px; color: #5f5751; }
+.client-recommendation-grid li { margin-block: 6px; }
+.client-recommendation-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 26px; }
+.client-recommendation-rank { font-size: 13px; font-weight: 600; color: #8a817b; }
+.client-recommendation-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.client-recommendation-price { font-size: 20px; }
+.client-recommendation-score { display: grid; grid-template-columns: 1fr auto; gap: 6px; font-size: 13px; color: #5f5751; }
+.client-recommendation-bar { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: #ece6e1; overflow: hidden; }
+.client-recommendation-bar i { display: block; height: 100%; border-radius: inherit; background: #cf4436; }
+.client-recommendation-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+.client-recommendation-actions > * { flex: 1; }
+.client-recommendation-empty { padding: 16px; border-radius: 12px; background: #fbf8f6; color: #5f5751; }
 .client-package-details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; margin-block: 20px; }
 .client-package-details dt { font-weight: 600; }
 .client-package-details dd { margin: 0; }

@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react'
-import { Button, Input } from '../../components/ui'
+import { useNavigate } from 'react-router-dom'
+import { Badge, Button, Input, PhaseChip } from '../../components/ui'
 import { getApiErrorMessage } from '../../lib/auth-api'
 import { request, rupiah, type ClientPackage, type Specifications, type Stage } from './client-api'
 
 type Match = { package: ClientPackage; score: number; within_budget: boolean; reasons: string[] }
-const stageNames: Record<Stage, string> = { recording: 'Recording', editing: 'Editing', mixing: 'Mixing', mastering: 'Mastering' }
+const stageNames = { recording: 'Recording', editing: 'Editing', mixing: 'Mixing', mastering: 'Mastering' } as const satisfies Record<Stage, string>
 
 export default function PackageRecommendations({ spec, onDetails }: { spec: Specifications; onDetails: (item: ClientPackage) => void }) {
+  const navigate = useNavigate()
   const [budget, setBudget] = useState('')
   const [results, setResults] = useState<Match[] | null>(null)
   const [message, setMessage] = useState('')
@@ -40,11 +42,25 @@ export default function PackageRecommendations({ spec, onDetails }: { spec: Spec
     {!validBudget && <p role="alert">Anggaran harus berupa bilangan bulat positif maksimal Rp 2.147.483.647.</p>}
     <Button disabled={busy || !validBudget || !selectedStages.length} onClick={() => { void recommend() }}>{busy ? 'Mencari paket…' : 'Cari Rekomendasi'}</Button>
     {!stale && error && <p role="alert">{error}</p>}
-    {!stale && results && <div aria-live="polite"><p>{message}</p><div className="client-recommendation-grid">{results.map((match) => <article key={match.package.id}>
-      <h3>{match.package.name}</h3><strong>{rupiah(match.package.price)}</strong><p>Kemiripan {match.score}/100 · {!budget ? 'Tanpa batas anggaran' : match.within_budget ? 'Sesuai anggaran' : 'Melebihi anggaran'}</p>
-      <ul>{match.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
-      <Button variant="outlined" onClick={() => onDetails(match.package)}>Detail {match.package.name}</Button>
-    </article>)}</div></div>}
+    {!stale && results && <div aria-live="polite"><p>{message}</p>
+      {results.length === 0 ? <p className="client-recommendation-empty">Belum ada paket yang memenuhi semua kebutuhan ini. Coba kurangi jumlah lagu atau durasi, atau buat penawaran kustom di bawah.</p> : <div className="client-recommendation-grid">{results.map((match, index) => <article className={index === 0 ? 'is-best' : undefined} key={match.package.id}>
+        <div className="client-recommendation-head">
+          {index === 0 ? <Badge tone="primary">Paling Cocok</Badge> : <span className="client-recommendation-rank">#{index + 1}</span>}
+          {budget ? <Badge tone={match.within_budget ? 'success' : 'warning'}>{match.within_budget ? 'Sesuai anggaran' : 'Melebihi anggaran'}</Badge> : null}
+        </div>
+        <h3>{match.package.name}</h3>
+        <div className="client-recommendation-chips">{(Object.keys(stageNames) as Stage[]).filter((stage) => match.package[`include_${stage}`]).map((stage) => <PhaseChip key={stage} phase={stageNames[stage]} />)}</div>
+        <strong className="client-recommendation-price">{rupiah(match.package.price)}</strong>
+        <div className="client-recommendation-score" aria-label={`Kecocokan ${match.score} dari 100`}>
+          <span>Kecocokan</span><b>{match.score}%</b>
+          <div className="client-recommendation-bar"><i style={{ width: `${match.score}%` }} /></div>
+        </div>
+        <ul>{match.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+        <div className="client-recommendation-actions">
+          <Button variant="outlined" onClick={() => onDetails(match.package)}>Detail</Button>
+          <Button onClick={() => navigate(`/client/booking?package=${match.package.id}`)}>Booking Paket</Button>
+        </div>
+      </article>)}</div>}</div>}
     {stale && results && <p role="status">Kebutuhan berubah. Cari ulang untuk memperbarui rekomendasi.</p>}
   </section>
 }
