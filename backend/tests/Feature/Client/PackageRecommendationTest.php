@@ -2,6 +2,30 @@
 
 use App\Models\Package;
 use App\Models\User;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+
+// The ranking runs in the Python service; this fake mirrors its contract so the
+// Laravel side (catalog sent, validation, resource shape) is tested offline.
+beforeEach(function () {
+    config(['services.recommendation.url' => 'https://python.example.test']);
+    Http::preventStrayRequests();
+    Http::fake(['python.example.test/v1/recommend' => function (Request $request) {
+        $needs = $request['needs'];
+        $budget = $needs['budget'] ?? null;
+        $rows = collect($request['catalog'])
+            ->filter(fn ($p) => ! array_diff($needs['stages'], $p['stages']) && $p['track_count'] >= $needs['track_count']
+                && (! in_array('recording', $needs['stages'], true) || $p['recording_hours'] >= $needs['recording_hours']))
+            ->map(fn ($p) => [
+                'package_id' => $p['id'],
+                'score' => max(0, 100 - ($p['track_count'] - $needs['track_count']) * 5 - ($p['recording_hours'] - $needs['recording_hours']) * 2),
+                'within_budget' => $budget === null || $p['price'] <= $budget,
+            ])
+            ->sortBy([['within_budget', 'desc'], ['score', 'desc']])->take(3)->values()->all();
+
+        return Http::response(['data' => $rows, 'meta' => ['runtime' => 'python']]);
+    }]);
+});
 
 function recommendationUrl(array $overrides = []): string
 {
