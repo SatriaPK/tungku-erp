@@ -1,7 +1,8 @@
 .manager-packages-content { display: flex; min-width: 0; flex-direction: column; gap: 24px; padding: 24px; }
 .manager-packages-page { align-self: start; }
 .manager-packages-page { display: block; min-width: 0; grid-column: 2; grid-row: 1; align-self: start; }
-.manager-package-main { display: flex; min-width: 0; flex-direction: column; gap: 16px; border: 1px solid var(--ts-outline-variant); border-radius: var(--ts-radius-sm); padding: var(--ts-space-4); background: var(--ts-surface); }
+.manager-package-main { display: flex; min-width: 0; flex-direction: column; gap: 24px; }
+.manager-package-controls { display: flex; min-width: 0; flex-direction: column; gap: 24px; border: 1px solid var(--ts-outline-variant); border-radius: var(--ts-radius-sm); padding: 24px; background: var(--ts-surface); }
 .manager-package-main--cards,
 .manager-package-main--table { min-height: 0; }
 .manager-package-main--cards { display: flex; height: auto; min-height: 0; flex-direction: column; }
@@ -9,22 +10,26 @@
 .manager-package-main__toolbar > .manager-package-create { grid-column: 3; grid-row: 1; }
 .manager-package-main__toolbar > .manager-package-main__actions { grid-column: 2; grid-row: 1; }
 .manager-package-search { width: 100%; }
+.manager-package-search .ts-input__icon { width: 24px; height: 24px; }
+.manager-package-search input { font-size: 16px; letter-spacing: 0.5px; }
+.manager-package-search input::placeholder { color: rgb(79 69 67 / 60%); }
 .manager-package-main__actions { display: flex; align-items: center; gap: 16px; }
 .manager-package-view-label { align-self: center; color: var(--ts-on-surface-variant); font-size: var(--ts-body-medium-size); }
-.manager-package-view { display: flex; align-items: center; gap: 12px; color: var(--ts-on-surface-variant); font-size: var(--ts-body-medium-size); white-space: nowrap; }
-.manager-package-view__toggle { display: flex; align-items: center; gap: 12px; }
-.manager-package-view__option { display: inline-flex; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: var(--ts-radius-xs); padding: 8px 12px; background: transparent; color: var(--ts-on-surface-variant); font: inherit; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
+/* Figma "Toggleable Text Button": 48px, pad 12/16, gap 12, Medium 14/20; terpilih bergaris primary 2px. */
+.manager-package-view { display: flex; align-items: center; gap: 16px; color: var(--ts-on-surface-variant); font-size: 16px; letter-spacing: 0.5px; line-height: 24px; white-space: nowrap; }
+.manager-package-view__toggle { display: flex; align-items: center; gap: 16px; }
+.manager-package-view__option { display: inline-flex; min-height: 48px; align-items: center; gap: 12px; border: 2px solid transparent; border-radius: var(--ts-radius-xs); padding: 10px 14px; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0.1px; line-height: 20px; background: transparent; color: var(--ts-on-surface-variant); font: inherit; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
 .manager-package-view__option:not(.is-active):hover { border-color: var(--ts-outline-variant); background: var(--ts-surface-variant); color: var(--ts-on-surface); }
 .manager-package-view__option:focus-visible { outline: 2px solid var(--ts-primary); outline-offset: 2px; }
 .manager-package-view__option:disabled { cursor: not-allowed; opacity: .45; }
-.manager-package-view__option.is-active { border-color: var(--ts-outline-variant); background: var(--ts-surface); color: var(--ts-on-surface); }
+.manager-package-view__option.is-active { border-color: var(--ts-primary); background: var(--ts-surface); color: var(--ts-primary); }
 .manager-package-view__icon { display: block; width: 16px; height: 16px; background: currentColor; }
 .manager-package-view__icon--cards { mask: linear-gradient(currentColor 0 0) left top / 7px 7px no-repeat, linear-gradient(currentColor 0 0) right top / 7px 7px no-repeat, linear-gradient(currentColor 0 0) left bottom / 7px 7px no-repeat, linear-gradient(currentColor 0 0) right bottom / 7px 7px no-repeat; }
 .manager-package-view__icon--table { mask: linear-gradient(currentColor 0 0) left top / 100% 3px no-repeat, linear-gradient(currentColor 0 0) left center / 100% 3px no-repeat, linear-gradient(currentColor 0 0) left bottom / 100% 3px no-repeat; }
 .manager-package-create { flex: 0 0 auto; }
-.manager-package-filters { display: flex; width: 100%; min-width: 0; gap: 12px; overflow-x: auto; border: 0; border-radius: var(--ts-radius-sm); padding: 8px 12px 10px; scrollbar-color: var(--ts-primary) var(--ts-surface); scrollbar-width: thin; }
+.manager-package-filters { display: flex; width: 100%; min-width: 0; gap: 16px; overflow-x: auto; border: 0; border-radius: var(--ts-radius-sm); padding: 0; scrollbar-color: var(--ts-primary) var(--ts-surface); scrollbar-width: thin; }
 .manager-package-cards-view { display: grid; min-width: 0; grid-template-rows: auto 36px; row-gap: 16px; }
-.manager-package-grid { display: grid; width: 100%; min-width: 0; height: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 16px; }
+.manager-package-grid { display: grid; width: 100%; min-width: 0; height: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 24px; }
 .manager-package-card-grid { min-width: 0; }
 .manager-package-card-grid > .manager-package-grid { height: auto; }
 .manager-package-table-page { display: flex; min-width: 0; flex-direction: column; align-items: stretch; gap: 0; }
@@ -191,3 +196,34 @@
   .manager-package-detail { padding: 16px; }
   .manager-package-detail__facts { grid-template-columns: 1fr; gap: 10px; }
 }
+
+/* ── Figma "Manajemen Paket (Table View)" ── */
+.manager-package-main--table .manager-package-table-page { overflow: hidden; border: 1px solid var(--ts-outline-variant); border-radius: 8px; background: var(--ts-surface); }
+.manager-package-main--table .manager-package-table-wrap { border: 0; border-radius: 0; }
+.manager-package-table th, .manager-package-table td { border-bottom: 1px solid var(--ts-outline-variant); padding: 16px 12px; color: var(--ts-on-surface); font-size: 14px; letter-spacing: 0.25px; line-height: 20px; vertical-align: middle; }
+.manager-package-table th:first-child, .manager-package-table td:first-child { padding-left: 24px; }
+.manager-package-table th:last-child, .manager-package-table td:last-child { width: 80px; padding-right: 24px; }
+.manager-package-table th { height: 52px; background: var(--ts-surface); font-weight: 500; letter-spacing: 0.1px; }
+.manager-package-table tbody tr { height: 72px; }
+.manager-package-table tbody tr:nth-child(odd) { background: rgb(239 230 227 / 15%); }
+.manager-package-table__name { width: 240px; color: var(--ts-primary) !important; font-weight: 500; letter-spacing: 0.1px !important; }
+.manager-package-table__description { width: 380px; color: var(--ts-on-surface-variant) !important; }
+.manager-package-table__price { color: var(--ts-primary) !important; white-space: nowrap; }
+.manager-package-table__stages { gap: 8px; }
+.manager-package-table__stages .ts-badge--editing { background: #bce8c3; color: #006d3b; }
+.manager-package-table__actions { display: flex; align-items: center; gap: 10px; }
+.manager-package-table__action { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border: 0; border-radius: 4px; padding: 0; cursor: pointer; }
+.manager-package-table__action.is-success { background: #bce8c3; color: #006d3b; }
+.manager-package-table__action.is-danger { background: #ffd9dc; color: #b0002a; }
+.manager-package-table__action:focus-visible { outline: 2px solid var(--ts-primary); outline-offset: 2px; }
+.manager-package-table-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px; color: #949494; font-size: 12px; }
+.manager-package-table-footer .manager-package-pagination { margin: 0; gap: 0; }
+/* Figma pagination: grup tombol 32px bergaris, halaman aktif #efe6e3. */
+.manager-package-pagination--table > .manager-package-page-chevron,
+.manager-package-pagination--table > span > button { width: auto; min-width: 36px; height: 32px; border: 1px solid var(--ts-outline-variant); border-radius: 0; padding: 8px 12px; background: var(--ts-surface); color: var(--ts-on-surface); font-size: 12px; }
+.manager-package-pagination--table > .manager-package-page-chevron:first-child { border-radius: 8px 0 0 8px; }
+.manager-package-pagination--table > .manager-package-page-chevron:last-child { border-radius: 0 8px 8px 0; }
+.manager-package-pagination--table > span { gap: 0; }
+.manager-package-pagination--table > span > button + button { border-left: 0; }
+.manager-package-pagination--table > span > button.is-current { background: var(--ts-surface-variant); color: var(--ts-on-surface); }
+.manager-package-table th { white-space: nowrap; }

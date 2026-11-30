@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Button, Icon, Input } from '../ui'
 
 export interface ManagerTopbarToolsProps {
@@ -26,7 +26,7 @@ export function ManagerTopbarTools({ search, onSearchChange, searchLabel = 'Cari
     }
   }, [searchOpen])
 
-  const controlled = onSearchChange ? { value: search ?? '', onChange: (event: React.ChangeEvent<HTMLInputElement>) => onSearchChange(event.target.value) } : {}
+  const controlled = onSearchChange ? { value: search ?? '', onChange: (event: ChangeEvent<HTMLInputElement>) => onSearchChange(event.target.value) } : {}
 
   return (
     <div className="manager-topbar__tools">

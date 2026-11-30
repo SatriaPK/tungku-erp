@@ -27,7 +27,7 @@ export function ManagerPackageCard({ item, onMenu, onSelect }: ManagerPackageCar
       <div className="manager-package-card__heading">
         <h3>{item.name}{!item.is_active && <span className="manager-package-card__inactive-label">Nonaktif</span>}</h3>
       <button aria-label={`Opsi paket ${item.name}`} className="manager-package-card__menu" onClick={(event) => { event.stopPropagation(); onMenu(event.currentTarget.getBoundingClientRect()) }} type="button">
-          <Icon name="ellipsis-vertical" size={20} />
+          <Icon name="ellipsis-vertical" size={24} />
         </button>
       </div>
       <p className="manager-package-card__description" title={item.description ?? undefined}>
@@ -39,7 +39,7 @@ export function ManagerPackageCard({ item, onMenu, onSelect }: ManagerPackageCar
       <div className="manager-package-card__separator" />
       <div className="manager-package-card__footer">
         <strong>{currency.format(item.price).replace(/\u00a0/g, ' ')}</strong>
-        <span><span>{number.format(item.recording_hours)} Jam rekaman</span><span>{number.format(item.track_count)} lagu</span></span>
+        <span><span>{number.format(item.recording_hours)} Jam Rekaman</span><span>{number.format(item.track_count)} Lagu</span></span>
       </div>
     </article>
   )

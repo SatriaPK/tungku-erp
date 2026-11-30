@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useNavigate } from 'react-router-dom'
 import { ManagerSideNav, UpperNavBar } from '../../../components/layout'
 import { Badge, Button, Icon, Input, LoadingScreen, ManagerPackageCard, ManagerPackageStageFilter, ManagerPackageStatCard, PackageCreateModal } from '../../../components/ui'
 import { getCurrentUser } from '../../../lib/auth-api'
@@ -26,7 +25,6 @@ type StageFilter = 'all' | 'recording' | 'editing' | 'mixing' | 'mastering'
 type PackageStatTone = 'primary' | 'blue' | 'success' | 'warning' | 'mastering'
 
 export default function ManagerPackagesPage() {
-  const navigate = useNavigate()
   const [manager, setManager] = useState<ManagerUser | null>(null)
   const [packages, setPackages] = useState<ManagerPackage[]>([])
   const [summary, setSummary] = useState<ManagerPackageSummary>({ total: 0, by_stage: { recording: 0, editing: 0, mixing: 0, mastering: 0 } })
@@ -50,8 +48,6 @@ export default function ManagerPackagesPage() {
   const tablePageSize = 6
   const [viewportWidth, setViewportWidth] = useState(1440)
   const isMobile = viewportWidth <= 740
-  const [searchOpen, setSearchOpen] = useState(false)
-  const searchContainerRef = useRef<HTMLDivElement>(null)
 
   const loadPackages = async (requestedPage = tablePage) => {
     try {
@@ -83,26 +79,6 @@ export default function ManagerPackagesPage() {
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
-
-  useEffect(() => {
-    if (!searchOpen) return
-
-    const closeSearchOnOutsideClick = (event: PointerEvent) => {
-      if (event.target instanceof Node && !searchContainerRef.current?.contains(event.target)) {
-        setSearchOpen(false)
-      }
-    }
-    const closeSearchOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSearchOpen(false)
-    }
-
-    document.addEventListener('pointerdown', closeSearchOnOutsideClick)
-    document.addEventListener('keydown', closeSearchOnEscape)
-    return () => {
-      document.removeEventListener('pointerdown', closeSearchOnOutsideClick)
-      document.removeEventListener('keydown', closeSearchOnEscape)
-    }
-  }, [searchOpen])
 
   useEffect(() => {
     let mounted = true
@@ -226,8 +202,8 @@ export default function ManagerPackagesPage() {
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  const statCards: Array<{ label: string; value: number; icon: 'package' | 'microphone' | 'scissors' | 'sliders' | 'activity'; tone: PackageStatTone }> = [
-    { label: 'Semua Paket', value: counts.all, icon: 'package' as const, tone: 'primary' },
+  const statCards: Array<{ label: string; value: number; icon: 'box' | 'microphone' | 'scissors' | 'sliders' | 'activity'; tone: PackageStatTone }> = [
+    { label: 'Semua Paket', value: counts.all, icon: 'box' as const, tone: 'primary' },
     { label: 'Recording', value: counts.recording, icon: 'microphone' as const, tone: 'blue' },
     { label: 'Editing', value: counts.editing, icon: 'scissors' as const, tone: 'success' },
     { label: 'Mixing', value: counts.mixing, icon: 'sliders' as const, tone: 'warning' },
@@ -245,7 +221,6 @@ export default function ManagerPackagesPage() {
     ...stageInfo.map((stage) => ({ key: stage.key, label: stage.label, count: counts[stage.key] })),
   ]
 
-  const goTo = (path: string) => navigate(path)
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => { if (isMobile && view !== 'Kartu') setView('Kartu') })
@@ -258,17 +233,7 @@ export default function ManagerPackagesPage() {
     <div className="manager-shell">
       <ManagerSideNav managerName={manager?.name ?? 'Manager'} />
       <main className="manager-main manager-packages-page">
-        <UpperNavBar path="/manajemen-paket" title="Manajemen Paket" tools={<>
-          <Button aria-label="Project Baru" className="manager-create-button" leadingIcon="plus" onClick={() => goTo('/project/buat')}>Project Baru</Button>
-          <div className={`manager-search-wrap${searchOpen ? ' is-open' : ''}`} ref={searchContainerRef}>
-            <Input aria-label="Cari project, klien, operator" className="manager-search" leadingIcon="search" placeholder="Cari project, klien, operator..." />
-            <button aria-expanded={searchOpen} aria-label={searchOpen ? 'Tutup pencarian' : 'Buka pencarian'} className="manager-topbar__icon manager-search-toggle" onClick={() => setSearchOpen((open) => !open)} type="button">
-              <Icon name="search" size={20} />
-            </button>
-          </div>
-          <button aria-label="Pengaturan" className="manager-topbar__icon manager-topbar__settings" type="button"><Icon name="settings" size={20} /></button>
-          <button aria-label="Notifikasi" className="manager-topbar__icon" type="button"><Icon name="bell" size={20} /></button>
-        </>} />
+        <UpperNavBar path="/manajemen-paket" title="Manajemen Paket" />
 
         <div className="manager-packages-content">
           <section aria-label="Ringkasan paket" className="manager-package-stats">
@@ -279,14 +244,15 @@ export default function ManagerPackagesPage() {
           </section>
 
           <section className={`manager-package-main manager-package-main--${view === 'Kartu' ? 'cards' : 'table'}`} aria-label="Paket studio">
+            <div className="manager-package-controls">
             <div className="manager-package-main__toolbar">
-              <Input aria-label="Cari paket" className="manager-package-search" leadingIcon="search" onChange={(event) => setQuery(event.target.value)} placeholder="Cari paket..." value={query} />
+              <Input aria-label="Cari paket" className="manager-package-search" leadingIcon="search" onChange={(event) => setQuery(event.target.value)} placeholder="Cari nama paket..." value={query} />
               <div className="manager-package-main__actions">
                 {!isMobile && <div aria-label="Mode lihat" className="manager-package-view">
                   <span>Mode Lihat:</span>
                   <div aria-label="Mode lihat" className="manager-package-view__toggle" role="group">
-                    <button aria-label="Kartu" aria-pressed={view === 'Kartu'} className={`manager-package-view__option${view === 'Kartu' ? ' is-active' : ''}`} onClick={() => setView('Kartu')} type="button"><span aria-hidden="true" className="manager-package-view__icon manager-package-view__icon--cards" />{view === 'Kartu' && <span>Kartu</span>}</button>
-                    <button aria-label="Tabel" aria-pressed={view === 'Tabel'} className={`manager-package-view__option${view === 'Tabel' ? ' is-active' : ''}`} disabled={isMobile} onClick={() => setView('Tabel')} type="button"><span aria-hidden="true" className="manager-package-view__icon manager-package-view__icon--table" />{view === 'Tabel' && <span>Tabel</span>}</button>
+                    <button aria-label="Kartu" aria-pressed={view === 'Kartu'} className={`manager-package-view__option${view === 'Kartu' ? ' is-active' : ''}`} onClick={() => setView('Kartu')} type="button"><Icon aria-hidden="true" name="grid" size={24} /><span>Kartu</span></button>
+                    <button aria-label="Tabel" aria-pressed={view === 'Tabel'} className={`manager-package-view__option${view === 'Tabel' ? ' is-active' : ''}`} disabled={isMobile} onClick={() => setView('Tabel')} type="button"><Icon aria-hidden="true" name="data-table" size={24} /><span>Tabel</span></button>
                   </div>
                 </div>}
               </div>
@@ -294,6 +260,7 @@ export default function ManagerPackagesPage() {
             </div>
             <div aria-label="Filter tahap paket" className="manager-package-filters">
               {stageFilters.map((filter) => <ManagerPackageStageFilter active={stageFilter === filter.key} count={filter.count} key={filter.key} label={filter.label} onClick={() => selectStageFilter(filter.key)} />)}
+            </div>
             </div>
 
             {error && <div className="manager-package-error-backdrop" onClick={() => setError('')} role="presentation">
@@ -319,8 +286,8 @@ export default function ManagerPackagesPage() {
                   <button aria-label="Halaman berikutnya" className="manager-package-page-chevron" disabled={currentCardPage >= cardPageCount} onClick={() => setCardPage(Math.min(cardPageCount, currentCardPage + 1))} type="button"><Icon name="chevron-right" size={18} /></button>
                 </div>
               </div>
-            ) : <div className="manager-package-table-page"><div className="manager-package-table-region"><ManagerPackageTable items={visibleTablePackages} onMenu={(item, anchor) => setActivePackageMenu({ item, anchor })} onSelect={setDetailPackage} /></div>
-              <PackagePagination ariaLabel="Navigasi halaman paket tabel" currentPage={currentTablePage} onPageChange={setTablePage} pageCount={tablePageCount} className="manager-package-pagination--table" />
+            ) : <div className="manager-package-table-page"><div className="manager-package-table-region"><ManagerPackageTable items={visibleTablePackages} onDelete={setDeleteTarget} onMenu={(item, anchor) => setActivePackageMenu({ item, anchor })} onSelect={setDetailPackage} /></div>
+              <div className="manager-package-table-footer"><PackagePagination ariaLabel="Navigasi halaman paket tabel" currentPage={currentTablePage} onPageChange={setTablePage} pageCount={tablePageCount} className="manager-package-pagination--table" /><span>{number.format(visibleTablePackages.length)} dari {number.format(filteredPackages.length)} paket</span></div>
             </div>}
           </section>
         </div>
@@ -381,16 +348,20 @@ function PackagePagination({ ariaLabel, currentPage, pageCount, onPageChange, cl
   )
 }
 
-function ManagerPackageTable({ items, onMenu, onSelect }: { items: ManagerPackage[]; onMenu: (item: ManagerPackage, anchor: DOMRect) => void; onSelect: (item: ManagerPackage) => void }) {
+function ManagerPackageTable({ items, onMenu, onSelect, onDelete }: { items: ManagerPackage[]; onMenu: (item: ManagerPackage, anchor: DOMRect) => void; onSelect: (item: ManagerPackage) => void; onDelete: (item: ManagerPackage) => void }) {
+  // Figma "Manajemen Paket (Table View)": header 52px, baris 72px (pad 16/24, gap 24), aksi 32px hijau/merah.
   return <div className="manager-package-table-wrap"><table className="manager-package-table">
-    <thead><tr><th>Nama Paket</th><th>Status</th><th>Tahap</th><th>Rekaman</th><th>Lagu</th><th>Harga</th><th><span className="manager-sr-only">Aksi</span></th></tr></thead>
+    <thead><tr><th>Nama Project</th><th>Deskripsi</th><th>Tahapan</th><th>Durasi Rekaman</th><th>Banyak Lagu</th><th>Harga</th><th>Aksi</th></tr></thead>
     <tbody>{items.map((item) => <tr className={`manager-package-table__row${item.is_active ? '' : ' is-inactive'}`} key={item.id} onClick={() => onSelect(item)} tabIndex={0} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(item) } }}>
-      <td><strong>{item.name}</strong><small>{item.description}</small></td>
-      <td><Badge className="manager-package-table__status" tone={item.is_active ? 'success' : 'neutral'}>{item.is_active ? 'Aktif' : 'Nonaktif'}</Badge></td>
+      <td className="manager-package-table__name">{item.name}{!item.is_active && <span className="manager-package-card__inactive-label">Nonaktif</span>}</td>
+      <td className="manager-package-table__description">{item.description || '—'}</td>
       <td><div aria-label="Tahap paket" className="manager-package-table__stages">{stageInfo.filter((stage) => item.stages?.includes(stage.key)).map((stage) => <Badge icon={stage.icon} key={stage.key} tone={stage.tone}>{stage.label}</Badge>)}</div></td>
-      <td>{number.format(item.recording_hours)} jam</td><td>{number.format(item.track_count)} lagu</td>
-      <td>{currency.format(item.price).replace(/\u00a0/g, ' ')}</td>
-      <td><button aria-label={`Opsi paket ${item.name}`} className="manager-package-card__menu" onClick={(event) => { event.stopPropagation(); onMenu(item, event.currentTarget.getBoundingClientRect()) }} type="button"><Icon name="ellipsis-vertical" size={20} /></button></td>
+      <td>{item.stages?.includes('recording') ? `${number.format(item.recording_hours)} Jam` : 'Tidak rekaman'}</td><td>{number.format(item.track_count)} Lagu</td>
+      <td className="manager-package-table__price">{currency.format(item.price).replace(/\u00a0/g, ' ')}</td>
+      <td><div className="manager-package-table__actions">
+        <button aria-label={`Opsi paket ${item.name}`} className="manager-package-table__action is-success" onClick={(event) => { event.stopPropagation(); onMenu(item, event.currentTarget.getBoundingClientRect()) }} type="button"><Icon name="circle-plus" size={24} /></button>
+        <button aria-label={`Hapus paket ${item.name}`} className="manager-package-table__action is-danger" onClick={(event) => { event.stopPropagation(); onDelete(item) }} type="button"><Icon name="delete" size={24} /></button>
+      </div></td>
     </tr>)}</tbody>
   </table></div>
 }

@@ -40,6 +40,7 @@ import IconMoreVert from '~icons/figma/more-vert'
 import IconMusicNote from '~icons/figma/music-note'
 import IconNotifications from '~icons/figma/notifications'
 import IconPackage from '~icons/figma/package'
+import IconPackage2 from '~icons/figma/package-box'
 import IconPayments from '~icons/figma/payments'
 import IconPerson from '~icons/figma/person'
 import IconReceipt from '~icons/figma/receipt'
@@ -69,7 +70,7 @@ const iconComponents = {
   'arrow-up-right': IconTrendingUp,
   'badge-check': IconVerified,
   bell: IconNotifications,
-  box: IconPackage,
+  box: IconPackage2,
   calendar: IconCalendar,
   chart: IconFinance,
   check: IconDone,

@@ -15,8 +15,7 @@ export function ManagerPackageStageFilter({ active, count, label, onClick }: Man
       onClick={onClick}
       type="button"
     >
-      <span>{label}</span>
-      <span>{count.toLocaleString('id-ID')}</span>
+      <span>{label} ({count.toLocaleString('id-ID')})</span>
     </button>
   )
 }

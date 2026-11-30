@@ -1,5 +1,5 @@
-.manager-package-filter { display: inline-flex; min-height: 32px; flex: 0 0 auto; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: var(--ts-radius-full); padding: 8px 16px; background: transparent; color: var(--ts-on-surface-variant); font: var(--ts-label-large); letter-spacing: var(--ts-tracking-label-large); cursor: pointer; }
-.manager-package-filter:not(.is-active) { border-color: var(--ts-primary-container); }
+/* Figma "Toggleable Badge": 28px, pad 4/12, radius penuh, Medium 14/20; default bergaris #ffdad5. */
+.manager-package-filter { display: inline-flex; min-height: 28px; flex: 0 0 auto; align-items: center; gap: 10px; border: 1px solid var(--ts-primary-container); border-radius: 1000px; padding: 4px 12px; background: transparent; color: var(--ts-on-surface-variant); font: inherit; font-size: 14px; font-weight: 500; letter-spacing: 0.1px; line-height: 20px; cursor: pointer; }
 .manager-package-filter:hover { background: var(--ts-surface-variant); }
-.manager-package-filter.is-active { background: var(--ts-primary); color: var(--ts-on-primary); }
+.manager-package-filter.is-active { border-color: var(--ts-primary); background: var(--ts-primary); color: var(--ts-on-primary); }
 .manager-package-filter span { color: inherit; font: inherit; }
