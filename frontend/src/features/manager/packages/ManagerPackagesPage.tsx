@@ -6,7 +6,7 @@ import { getCurrentUser } from '../../../lib/auth-api'
 import type { ManagerUser } from '../../../lib/manager-dashboard-api'
 import type { ApiError } from '../../../lib/auth-api'
 import { calculateManagerPackagePrice, createManagerPackage, deleteManagerPackage, getManagerBasePrices, getManagerPackages, getManagerPackageSummary, updateManagerPackage, updateManagerPackageActive } from '../../../lib/manager-packages-api'
-import type { ManagerPackage, ManagerPackageSummary } from '../../../lib/manager-packages-api'
+import type { ManagerBasePrice, ManagerPackage, ManagerPackageSummary } from '../../../lib/manager-packages-api'
 import '../dashboard/ManagerDashboard.css'
 import './ManagerPackagesPage.css'
 
@@ -317,7 +317,7 @@ export default function ManagerPackagesPage() {
           onSubmit={submitEditPackage}
           submitting={creating}
         />}
-        {detailPackage && <PackageDetailDialog item={detailPackage} onClose={() => setDetailPackage(null)} />}
+        {detailPackage && <PackageDetailDialog basePrices={basePrices} item={detailPackage} onClose={() => setDetailPackage(null)} onEdit={() => { setEditPackage(detailPackage); setDetailPackage(null) }} />}
         {deleteTarget && <div className="manager-package-dialog-backdrop" onClick={() => !deleting && setDeleteTarget(null)} role="presentation">
           <section aria-labelledby="manager-delete-package-title" aria-modal="true" className="manager-package-dialog" onClick={(event) => event.stopPropagation()} role="dialog">
             <h2 id="manager-delete-package-title">Hapus Paket</h2>
@@ -391,20 +391,28 @@ function PackageActionPopover({ item, anchor, onClose, onEdit, onDelete, onToggl
   </>
 }
 
-function PackageDetailDialog({ item, onClose }: { item: ManagerPackage; onClose: () => void }) {
+function PackageDetailDialog({ item, basePrices, onClose, onEdit }: { item: ManagerPackage; basePrices: ManagerBasePrice[]; onClose: () => void; onEdit: () => void }) {
   const includedStages = stageInfo.filter((stage) => item.stages?.includes(stage.key))
+  const rupiah = (amount: number) => currency.format(amount).replace(/\u00a0/g, ' ')
+  // Rincian mengikuti rumus backend: Recording = jam x tarif per jam, tahap lain = lagu x tarif per lagu.
+  const lines = includedStages.map((stage) => {
+    const rate = basePrices.find((price) => price.stage === stage.key)?.price ?? 0
+    const perHour = stage.key === 'recording'
+    const quantity = perHour ? item.recording_hours : item.track_count
+    return { ...stage, quantity, rate, unit: perHour ? 'Jam' : 'Lagu', total: quantity * rate }
+  })
   return createPortal(<div className="manager-package-dialog-backdrop" onClick={onClose} role="presentation">
     <section aria-labelledby="manager-package-detail-title" aria-modal="true" className="manager-package-dialog manager-package-detail" onClick={(event) => event.stopPropagation()} role="dialog">
-      <header className="manager-package-detail__header"><div><p>Detail Paket</p><h2 id="manager-package-detail-title">{item.name}</h2></div><button aria-label="Tutup detail paket" onClick={onClose} type="button"><Icon name="close" size={20} /></button></header>
+      <header className="manager-package-detail__header"><h2 id="manager-package-detail-title">{item.name}</h2><button aria-label="Tutup detail paket" onClick={onClose} type="button"><Icon name="close" size={24} /></button></header>
       <p className="manager-package-detail__description">{item.description || 'Deskripsi paket belum tersedia.'}</p>
-      <div aria-label="Tahap paket" className="manager-package-detail__stages">{includedStages.length ? includedStages.map((stage) => <Badge icon={stage.icon} key={stage.key} tone={stage.tone}>{stage.label}</Badge>) : <span>Tidak ada tahap</span>}</div>
-      <dl className="manager-package-detail__facts">
-        <div><dt>Jam rekaman</dt><dd>{item.stages?.includes('recording') ? `${number.format(item.recording_hours)} jam total per paket` : 'Tidak termasuk rekaman studio'}</dd></div>
-        <div><dt>Jumlah lagu</dt><dd>{number.format(item.track_count)} lagu</dd></div>
-        <div><dt>Status</dt><dd>{item.is_active ? 'Aktif' : 'Nonaktif'}</dd></div>
-        <div><dt>Tanggal dibuat</dt><dd>{item.created_at ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(item.created_at)) : '—'}</dd></div>
-      </dl>
-      <div className="manager-package-detail__actions"><div className="manager-package-detail__price"><span>Harga</span><strong>{currency.format(item.price).replace(/\u00a0/g, ' ')}</strong></div><button className="manager-package-detail__close" onClick={onClose} type="button">Tutup</button></div>
+      <div className="manager-package-detail__services"><span>Layanan:</span><div aria-label="Tahap paket" className="manager-package-detail__stages">{includedStages.length ? includedStages.map((stage) => <Badge icon={stage.icon} key={stage.key} tone={stage.tone}>{stage.label}</Badge>) : <span>Tidak ada tahap</span>}</div></div>
+      <div className="manager-package-detail__breakdown">
+        {lines.map((line) => <div className="manager-package-detail__line" key={line.key}><div><strong>{line.label}</strong><small>{number.format(line.quantity)} {line.unit} x {rupiah(line.rate)}</small></div><span>{rupiah(line.total)}</span></div>)}
+        <div className="manager-package-detail__total"><strong>Harga Paket</strong><span>{rupiah(item.price)}</span></div>
+        {item.is_price_manual && <small className="manager-package-detail__manual">Harga paket diatur manual (harga hitungan {rupiah(item.auto_price)}).</small>}
+      </div>
+      {item.related_info && <div className="manager-package-detail__notice" role="note"><Icon name="error-outline" size={24} /><p>{item.related_info}</p></div>}
+      <footer className="manager-package-detail__footer"><button className="manager-package-detail__cancel" onClick={onClose} type="button">Batal</button><button className="manager-package-detail__close" onClick={onEdit} type="button">Edit Paket</button></footer>
     </section>
   </div>, document.body)
 }

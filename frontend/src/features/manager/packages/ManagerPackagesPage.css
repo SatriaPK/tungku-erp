@@ -227,3 +227,29 @@
 .manager-package-pagination--table > span > button + button { border-left: 0; }
 .manager-package-pagination--table > span > button.is-current { background: var(--ts-surface-variant); color: var(--ts-on-surface); }
 .manager-package-table th { white-space: nowrap; }
+
+/* Detail Paket mengikuti desain: rincian harga per tahap, catatan oranye, tombol Batal + aksi utama. */
+.manager-package-detail { display: flex !important; width: min(560px, 100%); max-height: calc(100dvh - 32px); flex-direction: column; gap: 16px; overflow-y: auto; }
+.manager-package-detail__header { align-items: center; }
+.manager-package-detail__header h2 { font-size: 22px; font-weight: 500; line-height: 28px; }
+.manager-package-detail__header > button { color: var(--ts-on-surface); }
+.manager-package-detail__description { margin: 0; color: var(--ts-on-surface); font-size: 14px; letter-spacing: 0.25px; line-height: 20px; }
+.manager-package-detail__services { display: flex; flex-direction: column; gap: 8px; }
+.manager-package-detail__services > span { color: var(--ts-on-surface); font-size: 14px; line-height: 20px; }
+.manager-package-detail__services .manager-package-detail__stages { margin: 0; }
+.manager-package-detail__breakdown { display: flex !important; flex-direction: column; justify-content: flex-start !important; gap: 12px; border: 1px solid var(--ts-outline); border-radius: 4px; padding: 16px; background: var(--ts-surface-variant); }
+.manager-package-detail__line { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.manager-package-detail__line > div { display: flex; min-width: 0; flex-direction: column; }
+.manager-package-detail__line strong { color: var(--ts-on-surface); font-size: 16px; font-weight: 500; letter-spacing: 0.15px; line-height: 24px; }
+.manager-package-detail__line small { color: var(--ts-on-surface-variant); font-size: 12px; letter-spacing: 0.4px; line-height: 16px; }
+.manager-package-detail__line > span { color: var(--ts-on-surface); font-size: 16px; font-weight: 500; line-height: 24px; white-space: nowrap; }
+.manager-package-detail__total { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--ts-outline); padding-top: 12px; }
+.manager-package-detail__total strong { color: var(--ts-on-surface); font-size: 16px; font-weight: 500; line-height: 24px; }
+.manager-package-detail__total span { color: var(--ts-primary); font-size: 22px; font-weight: 500; line-height: 28px; white-space: nowrap; }
+.manager-package-detail__manual { color: var(--ts-on-surface-variant); font-size: 12px; }
+.manager-package-detail__notice { display: flex !important; align-items: flex-start; justify-content: flex-start !important; gap: 12px; border: 1px solid #b25e00; border-radius: 4px; padding: 12px 16px; background: #ffdbb5; color: #2d1600; }
+.manager-package-detail__notice svg { flex: 0 0 auto; color: #b25e00; }
+.manager-package-detail__notice p { margin: 0; font-size: 14px; letter-spacing: 0.25px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.manager-package-detail__footer { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--ts-outline-variant); padding-top: 16px; }
+.manager-package-detail__cancel { min-height: 40px; border: 0; border-radius: 4px; padding: 8px 16px; background: transparent; color: var(--ts-primary); font: var(--ts-label-large); cursor: pointer; }
+.manager-package-detail__cancel:hover { background: color-mix(in srgb, var(--ts-primary) 8%, transparent); }

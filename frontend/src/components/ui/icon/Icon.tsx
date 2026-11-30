@@ -15,6 +15,7 @@ import IconCut from '~icons/figma/cut'
 import IconDashboard from '~icons/figma/dashboard'
 import IconDataTable from '~icons/figma/data-table'
 import IconDelete from '~icons/figma/delete'
+import IconErrorOutline from '~icons/figma/error-outline'
 import IconDiscount from '~icons/figma/discount'
 import IconDocument from '~icons/figma/document'
 import IconDone from '~icons/figma/done'
@@ -89,6 +90,7 @@ const iconComponents = {
   dollar: IconPayments,
   download: IconDownload,
   edit: IconEdit,
+  'error-outline': IconErrorOutline,
   'ellipsis-vertical': IconMoreVert,
   eye: IconEyesOpen,
   'eye-off': IconEyeOff,
