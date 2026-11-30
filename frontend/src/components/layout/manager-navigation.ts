@@ -20,7 +20,6 @@ export const managerNavigation: ManagerNavSection[] = [
   { label: 'UTAMA', defaultExpanded: true, items: [{ label: 'Dashboard', icon: 'dashboard', href: '/dashboard' }] },
   { label: 'OPERASIONAL', defaultExpanded: true, items: [
     { label: 'Booking', icon: 'calendar', href: '/booking' },
-    { label: 'Quotation', icon: 'handshake', href: '/quotation' },
     { label: 'Project', icon: 'folder', href: '/project' },
     { label: 'Inventaris', icon: 'inventory', href: '/inventaris' },
   ] },

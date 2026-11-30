@@ -1,6 +1,5 @@
 export const managerPages = {
   '/booking': 'Booking',
-  '/quotation': 'Quotation',
   '/project': 'Project',
   '/inventaris': 'Inventaris',
   '/manajemen-paket': 'Manajemen Paket',
