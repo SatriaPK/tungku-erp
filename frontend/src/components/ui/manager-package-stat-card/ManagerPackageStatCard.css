@@ -9,6 +9,10 @@
 .manager-package-stat--success .manager-package-stat__icon { background: #d4eadb; color: #2e6144; }
 .manager-package-stat--warning .manager-package-stat__icon { background: #ffdea0; color: #7a5900; }
 .manager-package-stat--mastering .manager-package-stat__icon { background: #f3e5f5; color: #5d3a77; }
+.manager-package-stat--orange .manager-package-stat__icon { background: #ffdbb5; color: #b25e00; }
+.manager-package-stat--purple .manager-package-stat__icon { background: #f3e5f5; color: #5d3a77; }
+.manager-package-stat--accepted .manager-package-stat__icon { background: #bce8c3; color: #006d3b; }
+.manager-package-stat--declined .manager-package-stat__icon { background: #ffd9dc; color: #b0002a; }
 @media (max-width: 740px) {
   .manager-package-stat { min-height: 88px; padding: 12px; }
   .manager-package-stat > div > span { font-size: 12px; }

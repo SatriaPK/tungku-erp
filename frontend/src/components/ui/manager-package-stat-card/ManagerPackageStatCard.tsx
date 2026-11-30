@@ -6,7 +6,7 @@ export interface ManagerPackageStatCardProps {
   label: string
   value: number
   icon: IconName
-  tone: 'primary' | 'blue' | 'success' | 'warning' | 'mastering'
+  tone: 'primary' | 'blue' | 'success' | 'warning' | 'mastering' | 'orange' | 'purple' | 'accepted' | 'declined'
   onClick: () => void
 }
 
