@@ -29,7 +29,7 @@ function useList(path: string, page: number, version: number) {
   }, [key, path, page])
   return { rows: state.rows, meta: state.meta, loading: state.key !== key, error: state.error }
 }
-function AssignOperatorModal({ project, close, saved }: { project: Row; close: () => void; saved: () => void }) {
+export function AssignOperatorModal({ project, close, saved }: { project: Row; close: () => void; saved: () => void }) {
   const [operators, setOperators] = useState<Row[]>([])
   const [assignments, setAssignments] = useState<Record<string, number>>({})
   const [error, setError] = useState('')
@@ -216,7 +216,7 @@ function OperatorAccountModal({ item, close, saved }: { item: Row | null; close:
   }
   return <div className="manager-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) close() }}><section aria-modal="true" aria-labelledby="operator-account-title" className="manager-modal" role="dialog"><header><div><span className="manager-modal-kicker">AKUN STUDIO</span><h2 id="operator-account-title">{item ? 'Edit operator' : 'Tambah operator'}</h2><p>{item ? 'Perbarui akun dan akses kerja.' : 'Buat akun baru untuk tim produksi.'}</p></div><button aria-label="Tutup" className="manager-modal-close" onClick={close} type="button">&times;</button></header><form onSubmit={(event) => void submit(event)}><label>Nama<input required maxLength={255} value={name} onChange={(event) => setName(event.target.value)} /></label><label>Email<input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label><label>Nomor telepon<input type="tel" required placeholder="081234567890" value={phone} onChange={(event) => setPhone(event.target.value)} /></label><div className="manager-form-pair"><label>{item ? 'Password baru (opsional)' : 'Password'}<input type="password" minLength={8} required={!item} value={password} onChange={(event) => setPassword(event.target.value)} /></label><label>Ulangi password<input type="password" minLength={8} required={Boolean(password)} value={confirmation} onChange={(event) => setConfirmation(event.target.value)} /></label></div>{item && <label className="manager-check"><input type="checkbox" checked={active} onChange={(event) => setActive(event.target.checked)} />Akun aktif</label>}{error && <p className="manager-form-error" role="alert">{error}</p>}<footer><Button variant="text" onClick={close}>Batal</Button><Button type="submit" disabled={busy}>{busy ? 'Menyimpan...' : 'Simpan Operator'}</Button></footer></form></section></div>
 }
-function ProjectStagesModal({ project, close, saved }: { project: Row; close: () => void; saved: () => void }) {
+export function ProjectStagesModal({ project, close, saved }: { project: Row; close: () => void; saved: () => void }) {
   const [review, setReview] = useState<{ progressId: number; submissionId: number; title: string } | null>(null)
   const [decision, setDecision] = useState<'approve' | 'request_revision'>('approve')
   const [notes, setNotes] = useState('')

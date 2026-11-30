@@ -7,6 +7,8 @@ import type { BadgeTone, IconName, ProjectCardProps } from '../../../components/
 import { getCurrentUser, getManagerProjects } from '../../../lib/manager-dashboard-api'
 import type { ManagerProject, ManagerProjectPage, ManagerUser } from '../../../lib/manager-dashboard-api'
 import '../dashboard/ManagerDashboard.css'
+import { AssignOperatorModal, ProjectStagesModal } from '../workspace/ManagerWorkspace'
+import type { Row } from '../workspace/manager-api'
 import './ManagerProjectsPage.css'
 
 type ProjectStage = 'recording' | 'editing' | 'mixing' | 'mastering'
@@ -95,6 +97,14 @@ export default function ManagerProjectsPage() {
   const [viewportWidth, setViewportWidth] = useState(1440)
   const [page, setPage] = useState(1)
   const [initialDataLoading, setInitialDataLoading] = useState(true)
+  const [version, setVersion] = useState(0)
+  const [projectMenu, setProjectMenu] = useState<{ project: ManagerProject; top: number; left: number } | null>(null)
+  const [projectModal, setProjectModal] = useState<{ kind: 'stages' | 'assign'; project: ManagerProject } | null>(null)
+  const openProjectMenu = (project: ManagerProject, target: Element) => {
+    const rect = target.getBoundingClientRect()
+    setProjectMenu({ project, top: Math.min(window.innerHeight - 120, rect.bottom + 4), left: Math.max(8, Math.min(window.innerWidth - 228, rect.left)) })
+  }
+  const projectSaved = () => { setProjectModal(null); setVersion((current) => current + 1) }
   const [searchOpen, setSearchOpen] = useState(false)
   const searchContainerRef = useRef<HTMLDivElement>(null)
   const sortButtonRef = useRef<HTMLButtonElement>(null)
@@ -120,7 +130,7 @@ export default function ManagerProjectsPage() {
       if (active) setInitialDataLoading(false)
     })
     return () => { active = false }
-  }, [])
+  }, [version])
 
   useEffect(() => {
     const onResize = () => setViewportWidth(window.innerWidth)
@@ -350,7 +360,7 @@ export default function ManagerProjectsPage() {
                     const progress = project.progress_percent
                     const stageAction = project.current_stage?.stage_label ? `${project.current_stage.stage_label} berlangsung` : projectStatusLabel(project.status, project.status_label)
                     const projectOperator = project.current_stage?.operator
-                    return <ProjectCard className="manager-project-card" client={project.client?.name ?? 'Klien tidak tersedia'} clientAvatarUrl={project.client?.avatar_url ?? undefined} date={formatStartDate(project.started_at ?? project.created_at)} key={project.id} name={project.name} onDetails={() => navigate(`/project/${project.id}`)} operators={projectOperator ? [{ name: projectOperator.name, avatarUrl: projectOperator.avatar_url ?? undefined }] : []} phase={phase} progress={progress} progressLabel={stageAction} />
+                    return <ProjectCard className="manager-project-card" client={project.client?.name ?? 'Klien tidak tersedia'} clientAvatarUrl={project.client?.avatar_url ?? undefined} date={formatStartDate(project.started_at ?? project.created_at)} key={project.id} name={project.name} onDetails={(event?: { currentTarget: Element }) => { if (event) openProjectMenu(project, event.currentTarget); else setProjectModal({ kind: 'stages', project }) }} operators={projectOperator ? [{ name: projectOperator.name, avatarUrl: projectOperator.avatar_url ?? undefined }] : []} phase={phase} progress={progress} progressLabel={stageAction} />
                   })}
                 </div>
                 <div aria-label="Navigasi halaman project" className="manager-project-pagination"><button aria-label="Halaman sebelumnya" disabled={currentPage <= 1} onClick={() => setPage(Math.max(1, currentPage - 1))} type="button"><Icon name="chevron-left" size={18} /></button><span>{Array.from({ length: pageCount }, (_, index) => <button aria-current={currentPage === index + 1 ? 'page' : undefined} className={currentPage === index + 1 ? 'is-current' : ''} key={index} onClick={() => setPage(index + 1)} type="button">{number.format(index + 1)}</button>)}</span><button aria-label="Halaman berikutnya" disabled={currentPage >= pageCount} onClick={() => setPage(Math.min(pageCount, currentPage + 1))} type="button"><Icon name="chevron-right" size={18} /></button></div>
@@ -359,11 +369,20 @@ export default function ManagerProjectsPage() {
               const clientName = project.client?.name ?? 'Klien tidak tersedia'
               const stage = stages.find((item) => item.key === project.current_stage?.stage)
               const status = projectStatusLabel(project.status, project.status_label)
-              return <tr key={project.id} onClick={() => navigate(`/project/${project.id}`)}><td>{project.name}</td><td><span className="manager-project-client"><span aria-hidden="true" className="manager-project-client__avatar">{project.client?.avatar_url ? <img alt="" src={project.client.avatar_url} /> : projectClientInitial(clientName)}</span><span>{clientName}</span></span></td><td>{stage ? <Badge icon={stage.icon} tone={stage.tone}>{stage.label}</Badge> : <span>—</span>}</td><td><Badge tone={projectStatusTone(project.status)}>{status}</Badge></td><td><span className="manager-project-progress-cell"><span aria-hidden="true" className="manager-project-progress-cell__track"><span style={{ width: `${Math.min(100, Math.max(0, project.progress_percent))}%` }} /></span><span>{project.progress_percent}%</span></span></td></tr>
+              return <tr key={project.id} onClick={(event) => openProjectMenu(project, event.currentTarget)}><td>{project.name}</td><td><span className="manager-project-client"><span aria-hidden="true" className="manager-project-client__avatar">{project.client?.avatar_url ? <img alt="" src={project.client.avatar_url} /> : projectClientInitial(clientName)}</span><span>{clientName}</span></span></td><td>{stage ? <Badge icon={stage.icon} tone={stage.tone}>{stage.label}</Badge> : <span>—</span>}</td><td><Badge tone={projectStatusTone(project.status)}>{status}</Badge></td><td><span className="manager-project-progress-cell"><span aria-hidden="true" className="manager-project-progress-cell__track"><span style={{ width: `${Math.min(100, Math.max(0, project.progress_percent))}%` }} /></span><span>{project.progress_percent}%</span></span></td></tr>
             })}</tbody></table></div><div aria-label="Navigasi halaman project" className="manager-project-pagination"><button aria-label="Halaman sebelumnya" disabled={currentPage <= 1} onClick={() => setPage(Math.max(1, currentPage - 1))} type="button"><Icon name="chevron-left" size={18} /></button><span>{Array.from({ length: pageCount }, (_, index) => <button aria-current={currentPage === index + 1 ? 'page' : undefined} className={currentPage === index + 1 ? 'is-current' : ''} key={index} onClick={() => setPage(index + 1)} type="button">{number.format(index + 1)}</button>)}</span><button aria-label="Halaman berikutnya" disabled={currentPage >= pageCount} onClick={() => setPage(Math.min(pageCount, currentPage + 1))} type="button"><Icon name="chevron-right" size={18} /></button></div></>}
           </section>
         </div>
       </main>
+      {projectMenu && createPortal(<>
+        <button aria-label="Tutup opsi project" className="manager-project-menu-dismiss" onClick={() => setProjectMenu(null)} type="button" />
+        <div aria-label={`Opsi project ${projectMenu.project.name}`} className="manager-project-menu" role="menu" style={{ top: projectMenu.top, left: projectMenu.left }}>
+          <button onClick={() => { setProjectModal({ kind: 'stages', project: projectMenu.project }); setProjectMenu(null) }} role="menuitem" type="button"><Icon name="eye" size={20} /><span>Lihat Tahap</span></button>
+          {projectMenu.project.status === 'awaiting_assignment' && <button onClick={() => { setProjectModal({ kind: 'assign', project: projectMenu.project }); setProjectMenu(null) }} role="menuitem" type="button"><Icon name="account-box" size={20} /><span>Pilih Operator</span></button>}
+        </div>
+      </>, document.body)}
+      {projectModal?.kind === 'stages' && <ProjectStagesModal close={() => setProjectModal(null)} project={projectModal.project as unknown as Row} saved={projectSaved} />}
+      {projectModal?.kind === 'assign' && <AssignOperatorModal close={() => setProjectModal(null)} project={projectModal.project as unknown as Row} saved={projectSaved} />}
     </div>
   )
 }
