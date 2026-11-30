@@ -52,6 +52,14 @@ export function ManagerSideNav({
   const [profile, setProfile] = useState<AuthUser | null>(null)
   const [profileName, setProfileName] = useState('')
   const [actionError, setActionError] = useState('')
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
+  useEffect(() => {
+    if (profileImageSrc) return
+    let alive = true
+    getCurrentUser().then((current) => { if (alive) setAvatarUrl(current.avatar_url ?? null) }).catch(() => undefined)
+    return () => { alive = false }
+  }, [profileImageSrc])
+  const avatarSrc = profileImageSrc ?? avatarUrl
   async function leave() {
     if (onLogout) { onLogout(); return }
     try { await logout(); navigate('/staff/login', { replace: true }) }
@@ -157,8 +165,8 @@ export function ManagerSideNav({
         </div>
 
         <div className="manager-side-nav__profile">
-          {profileImageSrc
-            ? <img alt="" className="manager-side-nav__avatar" src={profileImageSrc} />
+          {avatarSrc
+            ? <img alt="" className="manager-side-nav__avatar" src={avatarSrc} />
             : <span aria-hidden="true" className="manager-side-nav__avatar manager-side-nav__avatar--placeholder"><Icon name="user" size={24} /></span>}
           <button className="manager-side-nav__profile-copy" type="button" onClick={() => void getCurrentUser().then(setProfile).catch(() => setActionError('Profil gagal dimuat.'))} aria-label="Edit Profil">
             <strong>{profileName || managerName}</strong>
@@ -170,7 +178,7 @@ export function ManagerSideNav({
         </div>
         {actionError && <p role="alert">{actionError}</p>}
       </aside>
-      {profile && <ProfileDialog user={profile} onClose={() => setProfile(null)} onSaved={(saved) => { setProfileName(saved.name); setProfile(null) }} />}
+      {profile && <ProfileDialog user={profile} onClose={() => setProfile(null)} onSaved={(saved) => { setProfileName(saved.name); setAvatarUrl(saved.avatar_url ?? null); setProfile(null) }} />}
     </>
   )
 }

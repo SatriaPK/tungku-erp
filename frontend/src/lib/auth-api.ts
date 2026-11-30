@@ -12,6 +12,7 @@ export interface AuthUser {
   name: string
   email: string
   phone?: string
+  avatar_url?: string | null
   role: UserRole
   role_label: string
 }
@@ -105,6 +106,26 @@ export async function register(details: {
 export async function logout() {
   await prepareSession()
   return apiRequest('/api/v1/auth/logout', {})
+}
+
+/** Unggah (file) atau hapus (null) foto profil akun yang sedang masuk. */
+export async function updateAvatar(file: File | null): Promise<AuthUser> {
+  await prepareSession()
+  const body = new FormData()
+  if (file) body.append('avatar', file)
+  const response = await fetch(`${apiOrigin}/api/v1/auth/profile/avatar`, {
+    method: file ? 'POST' : 'DELETE', credentials: 'include',
+    headers: { Accept: 'application/json', 'X-XSRF-TOKEN': xsrfToken() },
+    ...(file ? { body } : {}),
+  })
+  const data = await response.json().catch(() => null)
+  if (!response.ok) {
+    const error: ApiError = new Error(data?.errors?.avatar?.[0] ?? data?.message ?? 'Foto profil gagal disimpan.')
+    error.status = response.status
+    error.errors = data?.errors
+    throw error
+  }
+  return data.data as AuthUser
 }
 
 export async function updateProfile(details: Record<string, unknown>): Promise<AuthUser> {

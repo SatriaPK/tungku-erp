@@ -1,1 +1,33 @@
-.profile-dialog{width:min(520px,calc(100vw - 28px));max-height:min(90vh,850px);border:0;border-radius:10px;padding:0;background:#fff;color:#282321;box-shadow:0 22px 65px #25141155;font-family:var(--ts-font-family,Arial,sans-serif)}.profile-dialog::backdrop{background:#20151299}.profile-dialog header{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #e0d5d1;padding:23px 26px}.profile-dialog header span{font-size:11px;font-weight:700;letter-spacing:.12em;color:#ce4337}.profile-dialog h2{font-size:27px;line-height:1.2;margin:5px 0}.profile-dialog header p{font-size:13px;color:#6d6260;margin:0}.profile-dialog header button{align-self:start;border:0;background:transparent;font-size:26px;color:#6d6260;cursor:pointer}.profile-dialog form{display:flex;flex-direction:column;gap:15px;padding:24px 26px}.profile-dialog label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:600}.profile-dialog input{width:100%;height:44px;border:1px solid #b2a5a1;border-radius:5px;padding:8px 12px;color:#282321;background:#fff;font:inherit}.profile-dialog input:focus{outline:2px solid #ce4337;outline-offset:1px}.profile-dialog label small,.profile-form-error{color:#a52b25;font-weight:400}.profile-password{display:flex;flex-direction:column;gap:14px;border-top:1px solid #e0d5d1;padding-top:16px}.profile-password h3{margin:0;font-size:15px}.profile-password h3 small{font-weight:400;color:#6d6260}.profile-dialog footer{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}.profile-dialog footer button{border:0;border-radius:4px;padding:10px 16px;background:transparent;color:#ce4337;font:inherit;cursor:pointer}.profile-dialog footer button[type=submit]{background:#ce4337;color:white}.profile-dialog button:disabled{opacity:.55;cursor:default}@media(max-width:560px){.profile-dialog header,.profile-dialog form{padding-inline:18px}}
+/* Edit Profil memakai token Tungku (DM Sans, primary #ce4337, outline-variant #d6cbc8) dan komponen Input/Button. */
+.profile-dialog { width: min(560px, calc(100vw - 32px)); max-height: min(90vh, 880px); overflow: hidden; border: 0; border-radius: 8px; padding: 0; background: var(--ts-surface, #fff); color: var(--ts-on-surface, #1d1b1a); box-shadow: var(--ts-elevation-3, 0 12px 40px rgb(37 20 17 / 25%)); font-family: var(--ts-font-family, 'DM Sans', sans-serif); }
+.profile-dialog[open] { display: flex; flex-direction: column; }
+.profile-dialog::backdrop { background: rgb(29 27 26 / 48%); }
+.profile-dialog__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--ts-outline-variant, #d6cbc8); padding: 24px; }
+.profile-dialog__header span { color: var(--ts-primary, #ce4337); font-size: 12px; font-weight: 500; letter-spacing: 0.5px; line-height: 16px; text-transform: uppercase; }
+.profile-dialog__header h2 { margin: 4px 0; color: var(--ts-on-surface, #1d1b1a); font-size: 24px; font-weight: 500; line-height: 32px; }
+.profile-dialog__header p { margin: 0; color: var(--ts-on-surface-variant, #4f4543); font-size: 14px; letter-spacing: 0.25px; line-height: 20px; }
+.profile-dialog__close { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 1000px; padding: 0; background: transparent; color: var(--ts-on-surface-variant, #4f4543); cursor: pointer; }
+.profile-dialog__close:hover { background: var(--ts-surface-variant, #efe6e3); }
+.profile-dialog__body { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 16px; overflow-y: auto; padding: 24px; scrollbar-color: var(--ts-primary, #ce4337) transparent; scrollbar-width: thin; }
+.profile-dialog__body h3 { margin: 0; color: var(--ts-on-surface, #1d1b1a); font-size: 16px; font-weight: 500; letter-spacing: 0.15px; line-height: 24px; }
+.profile-dialog__body h3 small { color: var(--ts-on-surface-variant, #4f4543); font-size: 14px; font-weight: 400; }
+.profile-dialog__separator { height: 1px; flex: 0 0 1px; background: var(--ts-outline-variant, #d6cbc8); }
+.profile-dialog__avatar-row { display: flex; align-items: center; gap: 20px; }
+.profile-dialog__avatar { display: grid; width: 88px; height: 88px; flex: 0 0 88px; place-items: center; overflow: hidden; border: 1px solid var(--ts-outline-variant, #d6cbc8); border-radius: 1000px; background: var(--ts-primary-container, #ffdad5); color: var(--ts-on-primary-container, #410001); font-size: 28px; font-weight: 500; }
+.profile-dialog__avatar[aria-busy='true'] { opacity: 0.55; }
+.profile-dialog__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-dialog__avatar-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.profile-dialog__avatar-copy strong { font-size: 16px; font-weight: 500; line-height: 24px; }
+.profile-dialog__avatar-copy small { color: var(--ts-on-surface-variant, #4f4543); font-size: 12px; line-height: 16px; }
+.profile-dialog__avatar-copy > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.profile-dialog__eye { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 1000px; padding: 0; background: transparent; color: var(--ts-on-surface-variant, #4f4543); cursor: pointer; }
+.profile-dialog__eye:hover { background: var(--ts-surface-variant, #efe6e3); }
+.profile-dialog__eye:focus-visible { outline: 2px solid var(--ts-primary, #ce4337); outline-offset: 1px; }
+.profile-dialog__error { margin: 0; color: var(--ts-error, #ba1a1a); font-size: 14px; }
+.profile-dialog__footer { position: sticky; bottom: -24px; display: flex; justify-content: flex-end; gap: 12px; margin: 8px -24px -24px; border-top: 1px solid var(--ts-outline-variant, #d6cbc8); padding: 16px 24px; background: var(--ts-surface, #fff); }
+@media (max-width: 560px) {
+  .profile-dialog__header, .profile-dialog__body { padding: 16px; }
+  .profile-dialog__footer { bottom: -16px; margin: 8px -16px -16px; padding: 12px 16px; }
+  .profile-dialog__avatar-row { align-items: flex-start; gap: 14px; }
+  .profile-dialog__avatar { width: 64px; height: 64px; flex-basis: 64px; font-size: 22px; }
+}

@@ -30,3 +30,34 @@ it('rejects duplicate email and unauthenticated edits', function () {
     $this->actingAs($client)->putJson('/api/v1/auth/profile', ['name' => 'A', 'email' => $other->email, 'phone' => $client->phone])
         ->assertUnprocessable()->assertJsonValidationErrors('email');
 });
+
+// PNG 1x1 asli; tidak memakai UploadedFile::fake()->image() agar tes tidak butuh ekstensi GD.
+function tinyPng(string $name): \Illuminate\Http\UploadedFile
+{
+    return \Illuminate\Http\UploadedFile::fake()->createWithContent($name, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='));
+}
+
+it('uploads, serves, replaces and removes a profile photo', function () {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    $user = User::factory()->create();
+    $first = $this->actingAs($user)->post('/api/v1/auth/profile/avatar', ['avatar' => tinyPng('a.png')], ['Accept' => 'application/json'])
+        ->assertOk()->json('data.avatar_url');
+    expect($first)->toContain('/api/v1/auth/avatars/'.$user->id);
+    $oldPath = $user->refresh()->avatar_path;
+    \Illuminate\Support\Facades\Storage::disk('local')->assertExists($oldPath);
+    $this->get('/api/v1/auth/avatars/'.$user->id)->assertOk();
+
+    $this->post('/api/v1/auth/profile/avatar', ['avatar' => tinyPng('b.png')], ['Accept' => 'application/json'])->assertOk();
+    \Illuminate\Support\Facades\Storage::disk('local')->assertMissing($oldPath);
+
+    $this->deleteJson('/api/v1/auth/profile/avatar')->assertOk()->assertJsonPath('data.avatar_url', null);
+    $this->get('/api/v1/auth/avatars/'.$user->id)->assertNotFound();
+});
+
+it('rejects non-image avatars and guests', function () {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    $this->postJson('/api/v1/auth/profile/avatar')->assertUnauthorized();
+    $user = User::factory()->create();
+    $this->actingAs($user)->post('/api/v1/auth/profile/avatar', ['avatar' => \Illuminate\Http\UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')], ['Accept' => 'application/json'])
+        ->assertUnprocessable()->assertJsonValidationErrors('avatar');
+});

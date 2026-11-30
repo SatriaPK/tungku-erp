@@ -23,6 +23,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
+            'avatar_url' => $this->avatar_path ? route('auth.avatar.show', ['user' => $this->id, 'v' => substr(md5($this->avatar_path), 0, 8)]) : null,
             'role' => $this->role->value,
             'role_label' => $this->role->label(),
             'crm_consent' => $this->crm_consent_at !== null,
