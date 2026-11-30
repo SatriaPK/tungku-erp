@@ -129,3 +129,12 @@
   .coupon-form-grid, .coupon-form-grid fieldset { grid-template-columns: 1fr; }
   .coupon-dialog { padding: 18px; }
 }
+
+/* Desktop: seperti halaman Operator, halaman pas setinggi layar; panel kiri & kanan scroll sendiri. */
+@media (min-width: 1181px) {
+  .coupons-page { display: flex; height: calc(100dvh - 81px); min-height: 0; overflow: hidden; flex-direction: column; }
+  .coupons-page > .coupon-stats { flex: 0 0 auto; }
+  .coupons-page > .coupon-layout { min-height: 0; flex: 1 1 auto; align-items: stretch; }
+  .coupon-list, .coupon-detail { position: static; min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--ts-primary) transparent; scrollbar-width: thin; }
+  .coupon-detail { align-content: start; }
+}
