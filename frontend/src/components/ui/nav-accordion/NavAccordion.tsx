@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
+import { Icon } from '../icon/Icon'
 import './styles.css'
 
 export interface NavAccordionProps {
@@ -39,7 +40,7 @@ export function NavAccordion({
         type="button"
       >
         <span className="nav-accordion__label">{label}</span>
-        <span aria-hidden="true" className="nav-accordion__chevron" />
+        <Icon className="nav-accordion__chevron" name={isExpanded ? 'chevron-down' : 'chevron-right'} size={20} />
       </button>
       <div className="nav-accordion__content" hidden={!isExpanded} id={panelId}>
         {children}

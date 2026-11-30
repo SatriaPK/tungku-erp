@@ -4,7 +4,7 @@ import { Icon } from '../icon'
 import { Badge } from '../badge'
 import type { BadgeTone } from '../badge'
 
-export type StatCardTone = 'primary' | 'success' | 'warning' | 'error' | 'blue' | 'purple' | 'neutral' | 'mastering'
+export type StatCardTone = 'primary' | 'success' | 'warning' | 'error' | 'blue' | 'purple' | 'neutral' | 'mastering' | 'orange' | 'editing'
 
 export interface StatCardProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'href'> {
   label: string
@@ -29,7 +29,7 @@ export function StatCard({ label, value, icon, tone = 'primary', trend, detail, 
               {trend.value}
             </span>
           )}
-          {href && <Icon aria-hidden="true" className="ts-stat-card__arrow" name="arrow-right" size={20} />}
+          {href && <Icon aria-hidden="true" className="ts-stat-card__arrow" name="arrow-right" size={16} />}
         </span>
       )}
       <span className="ts-stat-card__bottom">
@@ -38,7 +38,7 @@ export function StatCard({ label, value, icon, tone = 'primary', trend, detail, 
           <strong className="ts-stat-card__value">{value}</strong>
           {detail && <span className="ts-stat-card__detail">{detail}</span>}
         </span>
-        <span aria-hidden="true" className="ts-stat-card__icon"><Icon name={icon} size={26} /></span>
+        <span aria-hidden="true" className="ts-stat-card__icon"><Icon name={icon} size={40} /></span>
       </span>
     </>
   )

@@ -1,7 +1,7 @@
-﻿import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button, Icon, Input, LoadingScreen, StatCard } from '../../../components/ui'
+﻿import { useEffect, useState, type ReactNode } from 'react'
+import { Icon, LoadingScreen, StatCard } from '../../../components/ui'
 import type { BadgeTone, IconName } from '../../../components/ui'
-import { ManagerSideNav } from '../../../components/layout'
+import { ManagerSideNav, UpperNavBar } from '../../../components/layout'
 import { getCurrentUser, getManagerDashboard } from '../../../lib/manager-dashboard-api'
 import type { ManagerDashboardData, ManagerUser } from '../../../lib/manager-dashboard-api'
 import {
@@ -48,9 +48,8 @@ function financeBadge(trend: ManagerDashboardData['revenue'], metric: 'revenue' 
   const direction = trend.direction === 'up' || trend.direction === 'down' ? trend.direction : 'neutral'
   const isPositive = (metric === 'revenue' && direction === 'up') || (metric === 'expense' && direction === 'down')
   const tone = direction === 'neutral' ? 'neutral' : isPositive ? 'success' : 'negative'
-  const label = trend.percentage === null
-    ? '0%'
-    : `${direction === 'up' ? 'Naik' : direction === 'down' ? 'Turun' : 'Tetap'} ${number.format(Math.abs(trend.percentage))}% dari bulan lalu`
+  // Figma: badge singkat "7%" dengan ikon tren 16px.
+  const label = `${number.format(Math.abs(trend.percentage ?? 0))}%`
 
   return { icon: direction === 'up' ? 'trending-up' : direction === 'down' ? 'trending-down' : 'activity', label, tone }
 }
@@ -59,7 +58,7 @@ function Panel({ title, action, actionHref, bodyHref, children, className = '' }
   const header = (
     <header className="manager-panel__header">
       <h2>{title}</h2>
-      {action && <Icon className="manager-panel__action" name="arrow-right" size={20} />}
+      {action && <Icon className="manager-panel__action" name="arrow-right" size={16} />}
     </header>
   )
 
@@ -130,8 +129,8 @@ function FinanceReportDiagram({ data, onYearChange, selectedYear, yearLoading }:
             <XAxis axisLine={false} dataKey="label" height={24} padding={{ left: 4, right: 4 }} tick={{ fill: 'var(--ts-on-surface-variant)', fontSize: 10 }} tickFormatter={(label: string) => label.split(' ')[0].toUpperCase()} tickLine={false} />
             <YAxis axisLine={false} domain={[0, (max: number) => Math.max(max, 1)]} mirror={false} tick={{ fill: 'var(--ts-on-surface-variant)', fontSize: 10 }} tickFormatter={(value: number) => formatCompactChartCurrency(value)} tickLine={false} width={52} />
             <Tooltip content={<FinanceReportTooltip />} cursor={{ stroke: 'var(--ts-outline)', strokeDasharray: '4 4' }} isAnimationActive={false} />
-            <Line activeDot={{ r: 6 }} dataKey="revenue" dot={{ r: 3 }} isAnimationActive={false} name="Pendapatan" stroke="var(--ts-success)" strokeWidth={2} type="monotone" />
-            <Line activeDot={{ r: 6 }} dataKey="expense" dot={{ r: 3 }} isAnimationActive={false} name="Pengeluaran" stroke="var(--ts-error)" strokeWidth={2} type="monotone" />
+            <Line activeDot={{ r: 4 }} dataKey="revenue" dot={false} isAnimationActive={false} name="Pendapatan" stroke="var(--ts-success)" strokeWidth={1} type="monotone" />
+            <Line activeDot={{ r: 4 }} dataKey="expense" dot={false} isAnimationActive={false} name="Pengeluaran" stroke="var(--ts-error)" strokeWidth={1} type="monotone" />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -149,6 +148,7 @@ function DonutPanel({ title, items, label, total, href, valueLabel, className = 
 
   return (
     <Panel action={`Lihat ${title.toLowerCase()}`} actionHref={href} className={`manager-donut-panel ${className}`} title={title}>
+      <div className="manager-donut-panel__body">
       {items.length ? (
         <div aria-label={`Distribusi ${label.toLowerCase()}`} className="manager-donut-visual" role="img" style={{ background: `conic-gradient(${segments.join(', ')})` }}>
           <div aria-hidden="true" className="manager-donut" />
@@ -156,6 +156,7 @@ function DonutPanel({ title, items, label, total, href, valueLabel, className = 
       ) : <p aria-label={`No data ${label.toLowerCase()}`} className="manager-donut-empty">No data</p>}
       {items.length ? <ul className="manager-legend">{items.slice(0, 5).map((item, index) => <li key={item.name}><i style={{ background: colors[index % colors.length] }} /><span>{item.name}</span><strong>{valueLabel === 'count' ? number.format(item.count) : formatCurrency(item.count)}</strong></li>)}</ul> : <span className="manager-empty manager-empty--compact" />}
       <span className="manager-sr-only">Total: {number.format(total)}</span>
+      </div>
     </Panel>
   )
 }
@@ -164,8 +165,6 @@ function ManagerDashboardContent({ data, user }: { data: ManagerDashboardData; u
   const [selectedYear, setSelectedYear] = useState(data.period.year)
   const [yearData, setYearData] = useState<{ year: number; data: ManagerDashboardData } | null>(null)
   const [yearLoading, setYearLoading] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
-  const searchContainerRef = useRef<HTMLDivElement>(null)
   const selectedDashboardData = yearData?.year === selectedYear ? yearData.data : data
   const dashboardData = selectedYear === data.period.year ? data : selectedDashboardData
 
@@ -185,66 +184,30 @@ function ManagerDashboardContent({ data, user }: { data: ManagerDashboardData; u
     }
   }
 
-  useEffect(() => {
-    if (!searchOpen) return
-
-    const closeSearchOnOutsideClick = (event: PointerEvent) => {
-      if (event.target instanceof Node && !searchContainerRef.current?.contains(event.target)) {
-        setSearchOpen(false)
-      }
-    }
-    const closeSearchOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSearchOpen(false)
-    }
-
-    document.addEventListener('pointerdown', closeSearchOnOutsideClick)
-    document.addEventListener('keydown', closeSearchOnEscape)
-    return () => {
-      document.removeEventListener('pointerdown', closeSearchOnOutsideClick)
-      document.removeEventListener('keydown', closeSearchOnEscape)
-    }
-  }, [searchOpen])
-
   const sales = data.package_sales.items.map((item) => ({ name: item.name, count: item.project_count, percentage: item.percentage }))
   const expenses = data.expense_categories.items.map((item) => ({ name: item.category_name ?? 'Lainnya', count: item.amount, percentage: item.percentage }))
   return (
-    <div className="manager-shell">
+    <div className="manager-shell manager-shell--dashboard">
       <ManagerSideNav managerName={user?.name ?? 'Manager'} pendingProjectAssignments={data.pending_project_assignments ?? 0} />
 
       <main className="manager-main">
-        <header className="manager-topbar">
-          <div className="manager-topbar__heading">
-            <span className="manager-breadcrumb">Utama / Dashboard</span>
-            <h1>Dashboard</h1>
-          </div>
-          <div className="manager-topbar__tools">
-            <Button aria-label="Project Baru" className="manager-create-button" leadingIcon="plus">Project Baru</Button>
-            <div className={`manager-search-wrap${searchOpen ? ' is-open' : ''}`} ref={searchContainerRef}>
-              <Input aria-label="Cari project, klien, operator" className="manager-search" leadingIcon="search" placeholder="Cari project, klien, operator..." />
-              <button aria-expanded={searchOpen} aria-label={searchOpen ? 'Tutup pencarian' : 'Buka pencarian'} className="manager-topbar__icon manager-search-toggle" onClick={() => setSearchOpen((open) => !open)} type="button">
-                <Icon name="search" size={20} />
-              </button>
-            </div>
-            <button aria-label="Notifikasi" className="manager-topbar__icon" type="button"><Icon name="bell" size={20} /></button>
-            <button aria-label="Pengaturan" className="manager-topbar__icon manager-topbar__settings" type="button"><Icon name="settings" size={20} /></button>
-          </div>
-        </header>
+        <UpperNavBar path="/dashboard" title="Dashboard" />
 
         <div className="manager-dashboard">
           <section aria-label="Ringkasan" className="manager-stats">
             <StatCard badge={financeBadge(data.revenue, 'revenue')} href="/laporan" icon="trending-up" label="Pendapatan Bulan Ini" tone="success" value={formatCurrency(data.revenue.current)} />
             <StatCard badge={financeBadge(data.expense, 'expense')} href="/pengeluaran" icon="trending-down" label="Pengeluaran Bulan Ini" tone="error" value={formatCurrency(data.expense.current)} />
-            <StatCard badge={{ icon: 'folder', label: `${number.format(data.awaiting_final_payment.project_count)} project`, tone: 'warning' }} href="/invoice" icon="credit-card" label="Pembayaran Belum Lunas" tone="blue" value={formatCurrency(data.awaiting_final_payment.amount)} />
-            <StatCard badge={{ icon: 'music', label: `${number.format(data.in_progress_projects.track_count)} track`, tone: 'mastering' }} href="/project" icon="folder" label="Project Aktif" tone="purple" value={number.format(data.in_progress_projects.count)} />
-            <StatCard badge={{ icon: 'clock', label: `${number.format(Math.max(0, data.quotations.open_count - data.quotations.awaiting_studio_count))} menunggu klien`, tone: 'warning' }} href="/quotation" icon="handshake" label="Dalam Penawaran" tone="blue" value={number.format(data.quotations.open_count)} />
+            <StatCard badge={{ icon: 'folder', label: `${number.format(data.awaiting_final_payment.project_count)} Proyek`, tone: 'neutral' }} href="/invoice" icon="credit-card" label="Pembayaran Belum Lunas" tone="blue" value={formatCurrency(data.awaiting_final_payment.amount)} />
+            <StatCard badge={{ icon: 'music', label: `${number.format(data.in_progress_projects.track_count)} Lagu`, tone: 'neutral' }} href="/project" icon="folder" label="Project Aktif" tone="purple" value={number.format(data.in_progress_projects.count)} />
+            <StatCard badge={{ icon: 'user', label: `${number.format(Math.max(0, data.quotations.open_count - data.quotations.awaiting_studio_count))} Menunggu Persetujuan Klien`, tone: 'neutral' }} href="/quotation" icon="handshake" label="Dalam Penawaran" tone="orange" value={number.format(data.quotations.open_count)} />
           </section>
 
           <section aria-label="Grafik ringkasan keuangan" className="manager-analytics"><FinanceReportDiagram data={dashboardData} onYearChange={changeYear} selectedYear={selectedYear} yearLoading={yearLoading} /><DonutPanel className="manager-sales-panel" href="/manajemen-paket" items={sales} label="Paket terjual" title="Paket Terlaris Bulanan" total={data.package_sales.total_count} valueLabel="count" /><DonutPanel className="manager-expense-panel" href="/pengeluaran" items={expenses} label="Pengeluaran" title="Pengeluaran Bulan Ini" total={data.expense_categories.total_amount} valueLabel="amount" /></section>
 
           <section aria-label="Ringkasan operasional" className="manager-operations">
             <OperationalPanel action="Lihat jadwal" href="/booking" title="Jadwal Rekaman Hari Ini">{data.recording_schedule.length ? <ul className="manager-list">{data.recording_schedule.map((item) => <li className="manager-list__row" key={item.id}><span><strong>{item.project_name ?? 'Project tidak tersedia'}</strong><small>{item.client_name ?? 'Klien tidak tersedia'}</small></span><time>{formatTime(item.start_at)} – {formatTime(item.end_at)}</time></li>)}</ul> : <p className="manager-operational-empty">No data</p>}</OperationalPanel>
-            <OperationalPanel action="Lihat project" href="/project" title="Progress Proyek">{data.project_progress.length ? <ul className="manager-list">{data.project_progress.map((item) => <li className="manager-list__row" key={item.id}><span><strong>{item.name}</strong><small>{item.client_name ?? 'Klien tidak tersedia'}</small></span><span className={`manager-status manager-status--${item.current_stage ?? 'neutral'}`}><Icon name={item.current_stage === 'recording' ? 'microphone' : item.current_stage === 'editing' ? 'scissors' : 'sliders'} size={14} />{item.current_stage_label ?? item.status_label}</span></li>)}</ul> : <p className="manager-operational-empty">No data</p>}</OperationalPanel>
-            <OperationalPanel action="Lihat penawaran" href="/quotation" title="Progress Penawaran">{data.quotation_progress.length ? <ul className="manager-list">{data.quotation_progress.map((item) => <li className="manager-list__row" key={item.id}><span><strong>{item.name ?? item.package_display_name}</strong><small>{item.client_name ?? 'Klien tidak tersedia'}</small></span><span className={`manager-status manager-status--${item.status === 'awaiting_client' ? 'orange' : 'error'}`}><Icon name="handshake" size={14} />{item.status_label}</span></li>)}</ul> : <p className="manager-operational-empty">No data</p>}</OperationalPanel>
+            <OperationalPanel action="Lihat project" href="/project" title="Progress Proyek">{data.project_progress.length ? <ul className="manager-list">{data.project_progress.map((item) => <li className="manager-list__row" key={item.id}><span><strong>{item.name}</strong><small>{item.client_name ?? 'Klien tidak tersedia'}</small></span><span className={`manager-status manager-status--${item.current_stage ?? 'neutral'}`}><Icon name={item.current_stage === 'recording' ? 'microphone' : item.current_stage === 'editing' ? 'scissors' : item.current_stage === 'mastering' ? 'activity' : 'sliders'} size={16} />{item.current_stage_label ?? item.status_label}</span></li>)}</ul> : <p className="manager-operational-empty">No data</p>}</OperationalPanel>
+            <OperationalPanel action="Lihat penawaran" href="/quotation" title="Progress Penawaran">{data.quotation_progress.length ? <ul className="manager-list">{data.quotation_progress.map((item) => <li className="manager-list__row" key={item.id}><span><strong>{item.name ?? item.package_display_name}</strong><small>{item.client_name ?? 'Klien tidak tersedia'}</small></span><span className={`manager-status manager-status--${item.status === 'awaiting_client' ? 'orange' : item.status === 'accepted' ? 'success' : 'error'}`}><Icon name={item.status === 'awaiting_client' ? 'handshake' : item.status === 'accepted' ? 'thumb-up' : 'thumb-down'} size={16} />{item.status_label}</span></li>)}</ul> : <p className="manager-operational-empty">No data</p>}</OperationalPanel>
             <OperationalPanel action="Lihat aktivitas operator" href="/operator" title="Aktivitas Operator">{data.operator_activities.length ? <ul className="manager-activity-list">{data.operator_activities.slice(0, 5).map((item) => <li key={item.id}><strong>{item.description}</strong><time>{formatAge(item.age_seconds)}</time></li>)}</ul> : <p className="manager-operational-empty">No data</p>}</OperationalPanel>
           </section>
         </div>

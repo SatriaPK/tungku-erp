@@ -17,7 +17,7 @@ export interface ManagerNavSection {
 export type ManagerNavigationPath = '/dashboard' | keyof typeof managerPages
 
 export const managerNavigation: ManagerNavSection[] = [
-  { label: 'UTAMA', defaultExpanded: true, items: [{ label: 'Dashboard', icon: 'grid', href: '/dashboard' }] },
+  { label: 'UTAMA', defaultExpanded: true, items: [{ label: 'Dashboard', icon: 'dashboard', href: '/dashboard' }] },
   { label: 'OPERASIONAL', defaultExpanded: true, items: [
     { label: 'Booking', icon: 'calendar', href: '/booking' },
     { label: 'Quotation', icon: 'handshake', href: '/quotation' },
@@ -26,16 +26,16 @@ export const managerNavigation: ManagerNavSection[] = [
   ] },
   { label: 'PENJUALAN', defaultExpanded: true, items: [
     { label: 'Manajemen Paket', icon: 'package', href: '/manajemen-paket' },
-    { label: 'Kupon Diskon', icon: 'badge-check', href: '/kupon' },
+    { label: 'Kupon Diskon', icon: 'discount', href: '/kupon' },
     { label: 'CRM', icon: 'users', href: '/crm' },
   ] },
   { label: 'KEUANGAN', defaultExpanded: true, items: [
-    { label: 'Invoice', icon: 'file', href: '/invoice' },
-    { label: 'Laporan', icon: 'chart', href: '/laporan' },
-    { label: 'Pengeluaran', icon: 'dollar', href: '/pengeluaran' },
+    { label: 'Invoice', icon: 'receipt', href: '/invoice' },
+    { label: 'Laporan', icon: 'file', href: '/laporan' },
+    { label: 'Pengeluaran', icon: 'chart', href: '/pengeluaran' },
   ] },
   { label: 'ADMINISTRASI', defaultExpanded: true, items: [
-    { label: 'Operator', icon: 'user', href: '/operator' },
+    { label: 'Operator', icon: 'account-box', href: '/operator' },
     { label: 'Pengaturan', icon: 'settings', href: '/pengaturan' },
   ] },
 ]

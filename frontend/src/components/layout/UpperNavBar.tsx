@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { ManagerTopbarTools } from './ManagerTopbarTools'
 import { getManagerNavigationLabels, type ManagerNavigationPath } from './manager-navigation'
 
 export interface UpperNavBarProps {
@@ -18,7 +19,7 @@ export function UpperNavBar({ path, title, tools }: UpperNavBarProps) {
         <span className="manager-breadcrumb">{labels.section} / {pageTitle}</span>
         <h1>{pageTitle}</h1>
       </div>
-      {tools && <div className="manager-topbar__tools">{tools}</div>}
+      {tools ?? <ManagerTopbarTools />}
     </header>
   )
 }

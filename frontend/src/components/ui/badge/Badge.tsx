@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react'
 import { Icon } from '../icon'
 import type { IconName } from '../icon'
 
-export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'error' | 'recording' | 'editing' | 'mixing' | 'mastering' | 'negative'
+export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'error' | 'recording' | 'editing' | 'mixing' | 'mastering' | 'negative' | 'orange' | 'outline'
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: BadgeTone
@@ -13,7 +13,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 export function Badge({ tone = 'neutral', icon, className, children, ...props }: BadgeProps) {
   return (
     <span className={['ts-badge', `ts-badge--${tone}`, className].filter(Boolean).join(' ')} {...props}>
-      {icon && <Icon aria-hidden="true" name={icon} size={14} />}
+      {icon && <Icon aria-hidden="true" name={icon} size={16} />}
       {children}
     </span>
   )
