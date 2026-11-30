@@ -1,0 +1,73 @@
+/* Figma "Booking" (216:2932). Ukuran dari node: panel kiri 346px pad 24, kanan pad 24, slot jam 128px. */
+.manager-booking { display: grid; min-height: calc(100vh - 81px); grid-template-columns: 346px minmax(0, 1fr); align-items: stretch; gap: 24px; padding: 24px; background: var(--ts-surface-variant); }
+.manager-booking h2, .manager-booking h3, .manager-booking p { margin: 0; }
+.manager-booking__side, .manager-booking__schedule { min-width: 0; border: 1px solid var(--ts-outline-variant); border-radius: 8px; background: var(--ts-surface); }
+.manager-booking__side { display: flex; max-height: calc(100vh - 129px); flex-direction: column; gap: 24px; padding: 24px; }
+.manager-booking__calendar { display: flex; flex-direction: column; gap: 16px; }
+.manager-booking__calendar > header, .manager-booking__schedule-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.manager-booking__calendar h2, .manager-booking__week-title { color: var(--ts-on-surface); font-size: 16px; font-weight: 500; letter-spacing: 0.15px; line-height: 24px; }
+.manager-booking__calendar header > div, .manager-booking__schedule-header > div { display: flex; align-items: center; gap: 8px; }
+.manager-booking button { font: inherit; }
+.manager-booking__calendar header button, .manager-booking__schedule-header button { display: grid; width: 24px; height: 24px; place-items: center; border: 0; padding: 0; background: transparent; color: var(--ts-on-surface-variant); cursor: pointer; }
+.manager-booking__grid { display: grid; grid-template-columns: repeat(7, 32px); justify-content: space-between; row-gap: 12px; }
+.manager-booking__weekday { display: grid; height: 24px; place-items: center; color: var(--ts-outline); font-size: 16px; font-weight: 500; line-height: 24px; }
+.manager-booking__day { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid transparent; border-radius: 1000px; padding: 0; background: transparent; color: var(--ts-on-surface); font-size: 14px !important; letter-spacing: 0.25px; cursor: pointer; }
+.manager-booking__day.is-outside { color: var(--ts-outline-variant); }
+.manager-booking__day.is-today { background: var(--ts-secondary); color: #fff; }
+.manager-booking__day.is-project { background: var(--ts-primary-container); color: var(--ts-on-primary-container); }
+.manager-booking__day.is-selected { border-color: var(--ts-primary); }
+.manager-booking__day:focus-visible { outline: 2px solid var(--ts-primary); outline-offset: 2px; }
+.manager-booking__separator { height: 1px; flex: 0 0 1px; background: var(--ts-outline-variant); }
+.manager-booking__week-list { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 24px; overflow-y: auto; padding-right: 16px; scrollbar-color: var(--ts-primary) var(--ts-secondary-container); scrollbar-width: thin; }
+.manager-booking__week-day { display: flex; flex-direction: column; gap: 16px; }
+.manager-booking__week-day h3 { color: var(--ts-on-surface-variant); font-size: 14px; font-weight: 500; letter-spacing: 0.1px; line-height: 20px; }
+.manager-booking__project-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0; border: 1px solid var(--ts-outline); border-radius: 4px; padding: 12px; background: var(--ts-surface); text-align: left; cursor: pointer; }
+.manager-booking__project-card strong { color: var(--ts-on-surface); font-size: 16px; font-weight: 500; letter-spacing: 0.15px; line-height: 24px; }
+.manager-booking__project-card > span { margin-bottom: 8px; color: var(--ts-on-surface); font-size: 14px; letter-spacing: 0.25px; line-height: 20px; }
+.manager-booking__project-card:hover { border-color: var(--ts-primary); }
+.manager-booking__empty { color: var(--ts-on-surface-variant); font-size: 14px; }
+.manager-booking__schedule { display: flex; min-height: 0; max-height: calc(100vh - 129px); flex-direction: column; gap: 24px; padding: 24px; }
+.manager-booking__schedule-header h2 { color: #000; font-size: 32px; font-weight: 700; line-height: 40px; }
+.manager-booking__schedule-header span { color: #000; font-size: 16px; font-weight: 500; letter-spacing: 0.15px; line-height: 24px; }
+.manager-booking__error { display: flex; align-items: center; gap: 8px; color: var(--ts-error); font-size: 14px; }
+.manager-booking__scroll { min-height: 0; flex: 1; overflow: auto; padding-right: 12px; scrollbar-color: var(--ts-primary) var(--ts-secondary-container); scrollbar-width: thin; }
+.manager-booking__columns { position: sticky; z-index: 1; top: 0; display: grid; min-width: 760px; grid-template-columns: 64px repeat(7, minmax(0, 1fr)); align-items: center; gap: 16px; border-bottom: 1px solid var(--ts-outline-variant); padding-bottom: 8px; margin-bottom: 8px; background: var(--ts-surface); }
+.manager-booking__tz { color: var(--ts-outline); font-size: 16px; font-weight: 500; line-height: 24px; }
+.manager-booking__date { display: flex; min-width: 0; align-items: center; gap: 4px; overflow: hidden; border-radius: 4px; padding: 8px 12px; background: var(--ts-secondary-container); color: var(--ts-on-surface); font-size: 16px; letter-spacing: 0.5px; line-height: 24px; white-space: nowrap; }
+.manager-booking__date b { font-weight: 500; }
+.manager-booking__matrix { position: relative; display: grid; min-width: 760px; grid-template-columns: 64px repeat(7, minmax(0, 1fr)); gap: 16px; }
+.manager-booking__hours { position: relative; }
+.manager-booking__hours span { position: absolute; left: 0; color: var(--ts-on-surface); font-size: 16px; font-weight: 500; letter-spacing: 0.15px; line-height: 24px; }
+.manager-booking__day-column { position: relative; }
+.manager-booking__slot { position: absolute; right: 0; left: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; overflow: hidden; border: 0; border-radius: 8px; padding: 12px; color: var(--ts-on-secondary-container); font-size: 16px; letter-spacing: 0.5px; line-height: 24px; text-align: left; }
+.manager-booking__slot.is-empty { background: rgb(232 225 223 / 30%); }
+button.manager-booking__slot { cursor: pointer; }
+button.manager-booking__slot:focus-visible { outline: 2px solid var(--ts-primary); outline-offset: 2px; }
+.manager-booking__slot strong { font-size: 16px; font-weight: 500; letter-spacing: 0.15px; }
+.manager-booking__slot small { color: var(--ts-on-surface-variant); font-size: 14px; letter-spacing: 0.25px; line-height: 20px; }
+.manager-booking__slot.is-blue { background: #dce2f9; }
+.manager-booking__slot.is-yellow { background: #ffdea0; }
+.manager-booking__slot.is-red { background: #ffdad5; }
+.manager-booking__slot.is-green { background: #d4eadb; }
+.manager-booking__backdrop { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; padding: 16px; background: rgb(29 27 26 / 48%); }
+.manager-booking__dialog { display: flex; width: min(420px, 100%); flex-direction: column; gap: 16px; border-radius: 8px; padding: 24px; background: var(--ts-surface); box-shadow: var(--ts-elevation-3); }
+.manager-booking__dialog header { display: flex; align-items: center; justify-content: space-between; }
+.manager-booking__dialog header h2 { font-size: 22px; font-weight: 400; line-height: 28px; }
+.manager-booking__dialog header button { display: grid; border: 0; padding: 0; background: transparent; color: var(--ts-on-surface-variant); cursor: pointer; }
+.manager-booking__dialog dl { display: grid; gap: 8px; margin: 0; }
+.manager-booking__dialog dl div { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; }
+.manager-booking__dialog dt { color: var(--ts-on-surface-variant); }
+.manager-booking__dialog dd { margin: 0; color: var(--ts-on-surface); font-weight: 500; text-align: right; }
+.manager-booking__dialog footer { display: flex; justify-content: flex-end; gap: 12px; }
+
+@media (max-width: 1120px) {
+  .manager-booking { grid-template-columns: minmax(0, 1fr); }
+  .manager-booking__side, .manager-booking__schedule { max-height: none; }
+  .manager-booking__week-list { max-height: 360px; }
+  .manager-booking__schedule { max-height: 80vh; }
+}
+@media (max-width: 740px) {
+  .manager-booking { gap: 12px; padding: 12px; }
+  .manager-booking__side, .manager-booking__schedule { padding: 16px; }
+  .manager-booking__schedule-header h2 { font-size: 24px; line-height: 32px; }
+}

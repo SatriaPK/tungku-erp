@@ -3,6 +3,7 @@ import { ManagerSideNav, UpperNavBar } from '../../../components/layout'
 import { getCurrentUser } from '../../../lib/auth-api'
 import { managerPages, type ManagerPagePath } from './manager-pages'
 import ManagerCouponsPage from '../coupons/ManagerCouponsPage'
+import ManagerBookingPage from '../booking/ManagerBookingPage'
 import ManagerWorkspace, { type Section } from '../workspace/ManagerWorkspace'
 import '../dashboard/ManagerDashboard.css'
 import './manager-placeholder-page.css'
@@ -30,7 +31,7 @@ export default function ManagerPlaceholderPage({ path }: { path: ManagerPagePath
       <ManagerSideNav managerName={managerName} />
       <main className="manager-main manager-placeholder">
         <UpperNavBar path={path} title={title} />
-        <div className="manager-placeholder__content">{path === '/kupon' ? <ManagerCouponsPage /> : <ManagerWorkspace section={sections[path]} />}</div>
+        <div className="manager-placeholder__content">{path === '/kupon' ? <ManagerCouponsPage /> : path === '/booking' ? <ManagerBookingPage /> : <ManagerWorkspace section={sections[path]} />}</div>
       </main>
     </div>
   )
