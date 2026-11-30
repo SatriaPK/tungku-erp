@@ -12,7 +12,8 @@
 .manager-package-card__description { display: -webkit-box; overflow: hidden; margin: 0; color: var(--ts-on-surface-variant); font-size: 14px; letter-spacing: 0.25px; line-height: 20px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .manager-package-card__stages { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; }
 .manager-package-card__separator { height: 1px; flex: 0 0 1px; margin-top: auto; background: var(--ts-outline-variant); }
-.manager-package-card__footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.manager-package-card__footer { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.manager-package-card__footer > span { min-width: 0; margin-left: auto; }
 .manager-package-card__footer > strong { color: var(--ts-primary); font-size: 22px; font-weight: 500; line-height: 28px; white-space: nowrap; }
 .manager-package-card__footer > span { display: flex; align-items: center; justify-content: flex-end; gap: 8px; color: var(--ts-on-surface-variant); font-size: 14px; letter-spacing: 0.25px; line-height: 20px; text-align: right; white-space: nowrap; }
 .manager-package-card__footer > span > span + span { border-left: 1px solid var(--ts-outline); padding-left: 8px; }
