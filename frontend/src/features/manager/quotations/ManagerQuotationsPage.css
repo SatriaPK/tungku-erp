@@ -28,3 +28,8 @@
   .manager-quotations__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 740px) { .manager-quotations__grid { grid-template-columns: minmax(0, 1fr); } .manager-quotations__divider { display: none; } }
+.manager-quotation-card .manager-package-card__heading, .manager-quotation-menu-anchor { position: relative; }
+.manager-quotation-menu { position: absolute; z-index: 20; top: calc(100% + 4px); right: 0; display: flex; min-width: 220px; flex-direction: column; border: 1px solid var(--ts-outline-variant); border-radius: 8px; padding: 8px 0; background: var(--ts-surface); box-shadow: var(--ts-elevation-2, 0 2px 6px rgb(0 0 0 / 15%)); }
+.manager-quotation-menu button { display: flex; align-items: center; gap: 12px; border: 0; padding: 10px 16px; background: transparent; color: var(--ts-on-surface); font: inherit; font-size: 14px; letter-spacing: .25px; text-align: left; white-space: nowrap; cursor: pointer; }
+.manager-quotation-menu button:hover { background: var(--ts-surface-variant); }
+.manager-quotation-menu button.is-danger { color: var(--ts-error); }

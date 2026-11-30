@@ -43,6 +43,30 @@ export default function ManagerQuotationsPage() {
   const [selected, setSelected] = useState<Row | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null)
   const [page, setPage] = useState(1)
+  const [menuFor, setMenuFor] = useState<string | null>(null)
+  const [respondFor, setRespondFor] = useState<Row | null>(null)
+
+  useEffect(() => {
+    if (!menuFor) return
+    const closeMenu = () => setMenuFor(null)
+    document.addEventListener('click', closeMenu)
+    return () => document.removeEventListener('click', closeMenu)
+  }, [menuFor])
+
+  const menuItems = (row: Row) => {
+    const items: Array<{ label: string; icon: IconName; danger?: boolean; run: () => void }> = [{ label: 'Lihat Detail', icon: 'eye', run: () => setSelected(row) }]
+    const hasOffer = Boolean(value(row, 'latest_offer.id'))
+    if (row.status === 'awaiting_client' && !hasOffer) items.push({ label: 'Kirim Harga Studio', icon: 'sell', run: () => setRespondFor(row) })
+    if (row.status === 'awaiting_studio') {
+      items.push({ label: 'Tanggapi / Tawar Balik', icon: 'handshake', run: () => setRespondFor(row) })
+      if (hasOffer) {
+        items.push({ label: 'Terima Penawaran', icon: 'thumb-up', run: () => { void quickRespond(row, 'accept') } })
+        items.push({ label: 'Tolak Penawaran', icon: 'thumb-down', danger: true, run: () => { void quickRespond(row, 'decline') } })
+      }
+    }
+    return items
+  }
+  const renderMenu = (row: Row) => menuFor === String(row.id) && <div className="manager-quotation-menu" onClick={(event) => event.stopPropagation()} role="menu">{menuItems(row).map((item) => <button className={item.danger ? 'is-danger' : undefined} key={item.label} onClick={() => { setMenuFor(null); item.run() }} role="menuitem" type="button"><Icon name={item.icon} size={20} /><span>{item.label}</span></button>)}</div>
 
   useEffect(() => {
     let alive = true
@@ -132,7 +156,7 @@ export default function ManagerQuotationsPage() {
               const key = String(row.status)
               return (
                 <article aria-label={`Penawaran ${titleOf(row)}`} className={`manager-package-card manager-quotation-card is-${key}`} key={String(row.id)} onClick={() => setSelected(row)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelected(row) } }} role="button" tabIndex={0}>
-                  <div className="manager-package-card__heading"><h3>{titleOf(row)}</h3><button aria-label={`Opsi penawaran ${titleOf(row)}`} className="manager-package-card__menu" onClick={(event) => { event.stopPropagation(); setSelected(row) }} type="button"><Icon name="ellipsis-vertical" size={24} /></button></div>
+                  <div className="manager-package-card__heading"><h3>{titleOf(row)}</h3><button aria-label={`Opsi penawaran ${titleOf(row)}`} className="manager-package-card__menu" aria-expanded={menuFor === String(row.id)} aria-haspopup="menu" onClick={(event) => { event.stopPropagation(); setMenuFor(menuFor === String(row.id) ? null : String(row.id)) }} type="button"><Icon name="ellipsis-vertical" size={24} /></button>{renderMenu(row)}</div>
                   <p className="manager-quotation-card__status">{labelFor(key)}</p>
                   <div aria-label="Tahap penawaran" className="manager-package-card__stages">{stagesOf(row).map((stage) => <Badge icon={stage.icon} key={stage.key} tone={stage.tone}>{stage.label}</Badge>)}</div>
                   <div className="manager-package-card__separator" />
@@ -158,7 +182,7 @@ export default function ManagerQuotationsPage() {
                     <td className="manager-package-table__price">{money(priceOf(row))}</td>
                     <td><Badge icon={statusIcon[key] ?? 'handshake'} tone={info?.badge ?? 'neutral'}>{labelFor(key)}</Badge></td>
                     <td><div className="manager-package-table__actions">
-                      <button aria-label={`Detail penawaran ${titleOf(row)}`} className="manager-package-table__action is-warning" onClick={(event) => { event.stopPropagation(); setSelected(row) }} type="button"><Icon name="circle-plus" size={24} /></button>
+                      <span className="manager-quotation-menu-anchor"><button aria-expanded={menuFor === String(row.id)} aria-haspopup="menu" aria-label={`Opsi penawaran ${titleOf(row)}`} className="manager-package-table__action is-warning" onClick={(event) => { event.stopPropagation(); setMenuFor(menuFor === String(row.id) ? null : String(row.id)) }} type="button"><Icon name="circle-plus" size={24} /></button>{renderMenu(row)}</span>
                       {key === 'awaiting_studio' && value(row, 'latest_offer.id') ? <>
                         <button aria-label={`Terima penawaran ${titleOf(row)}`} className="manager-package-table__action is-success" disabled={busyId === Number(row.id)} onClick={(event) => { event.stopPropagation(); void quickRespond(row, 'accept') }} type="button"><Icon name="thumb-up" size={24} /></button>
                         <button aria-label={`Tolak penawaran ${titleOf(row)}`} className="manager-package-table__action is-danger" disabled={busyId === Number(row.id)} onClick={(event) => { event.stopPropagation(); void quickRespond(row, 'decline') }} type="button"><Icon name="thumb-down" size={24} /></button>
@@ -180,9 +204,8 @@ export default function ManagerQuotationsPage() {
         </div>}
       </section>
 
-      {selected && (selected.status === 'awaiting_studio' || (selected.status === 'awaiting_client' && !value(selected, 'latest_offer.id')))
-        ? <QuoteModal close={() => setSelected(null)} quote={selected} saved={() => { setSelected(null); setVersion((current) => current + 1) }} />
-        : selected && <div className="manager-package-dialog-backdrop" onClick={() => setSelected(null)} role="presentation">
+      {respondFor && <QuoteModal close={() => setRespondFor(null)} quote={respondFor} saved={() => { setRespondFor(null); setVersion((current) => current + 1) }} />}
+      {selected && <div className="manager-package-dialog-backdrop" onClick={() => setSelected(null)} role="presentation">
           <section aria-labelledby="manager-quotation-detail" aria-modal="true" className="manager-package-dialog manager-package-detail" onClick={(event) => event.stopPropagation()} role="dialog">
             <header className="manager-package-detail__header"><div><p>Detail Penawaran</p><h2 id="manager-quotation-detail">{titleOf(selected)}</h2></div><button aria-label="Tutup detail penawaran" onClick={() => setSelected(null)} type="button"><Icon name="close" size={20} /></button></header>
             <div className="manager-package-detail__stages">{stagesOf(selected).map((stage) => <Badge icon={stage.icon} key={stage.key} tone={stage.tone}>{stage.label}</Badge>)}</div>
