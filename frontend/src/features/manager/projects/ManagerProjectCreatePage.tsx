@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ManagerSideNav, UpperNavBar } from '../../../components/layout'
-import { Badge, Button, Icon } from '../../../components/ui'
+import { Button, Icon, ManagerPackageCard } from '../../../components/ui'
 import { getCurrentUser } from '../../../lib/auth-api'
 import { createManagerProject, getAllActiveManagerPackages, getManagerClientOptions } from '../../../lib/manager-packages-api'
 import type { CreatedManagerProject, ManagerClientOption, ManagerPackage } from '../../../lib/manager-packages-api'
@@ -16,26 +16,11 @@ const STAGES: { key: StageKey; label: string }[] = [
   { key: 'mastering', label: 'Mastering' },
 ]
 
-const STAGE_ICON = { recording: 'microphone', editing: 'scissors', mixing: 'sliders', mastering: 'activity' } as const
 const rupiah = (value: number) => `Rp${new Intl.NumberFormat('id-ID').format(value)}`
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || '?'
-const stagesOf = (pkg: ManagerPackage): StageKey[] => STAGES.filter((s) => pkg[`include_${s.key}`]).map((s) => s.key)
 
 function Avatar({ name }: { name: string }) {
   return <span aria-hidden="true" className="pc-avatar">{initials(name)}</span>
-}
-
-function StageChips({ pkg }: { pkg: ManagerPackage }) {
-  return <div className="pc-chips">{stagesOf(pkg).map((s) => <Badge icon={STAGE_ICON[s]} key={s} tone={s}>{STAGES.find((x) => x.key === s)?.label}</Badge>)}</div>
-}
-
-function PackageMeta({ pkg }: { pkg: ManagerPackage }) {
-  return (
-    <div className="pc-meta">
-      {pkg.include_recording ? <span><Icon name="clock" size={14} /> {pkg.recording_hours} jam rekaman</span> : null}
-      <span><Icon name="music" size={14} /> {pkg.track_count} lagu</span>
-    </div>
-  )
 }
 
 function ClientPickerModal({ clients, initial, onClose, onPick }: { clients: ManagerClientOption[]; initial: number | null; onClose: () => void; onPick: (c: ManagerClientOption) => void }) {
@@ -202,26 +187,19 @@ export default function ManagerProjectCreatePage() {
                     <Icon name="search" size={16} />
                     <input aria-label="Cari paket" onChange={(e) => setQuery(e.target.value)} placeholder="Cari paket..." value={query} />
                   </div>
-                  <button className="pc-sort" onClick={() => setSortAsc((v) => !v)} type="button"><Icon name="sliders" size={14} /> {sortAsc ? 'A-Z' : 'Z-A'}</button>
+                  <button className="pc-sort" onClick={() => setSortAsc((v) => !v)} type="button"><Icon name={sortAsc ? 'arrow-down-right' : 'arrow-up-right'} size={14} /> {sortAsc ? 'A-Z' : 'Z-A'}</button>
                 </div>
                 <div className="pc-tabs" role="tablist">
                   {[{ key: 'all' as const, label: 'Semua Paket' }, ...STAGES].map((t) => (
-                    <button aria-selected={stage === t.key} className={stage === t.key ? 'is-active' : ''} key={t.key} onClick={() => setStage(t.key)} role="tab" type="button">{t.label}</button>
+                    <button aria-selected={stage === t.key} className={stage === t.key ? 'is-active' : ''} key={t.key} onClick={() => setStage(t.key)} role="tab" type="button">{t.label} ({t.key === 'all' ? packages.length : packages.filter((p) => p[`include_${t.key}`]).length})</button>
                   ))}
                 </div>
                 {loading ? <p className="pc-empty">Memuat paket...</p> : visible.length === 0 ? <p className="pc-empty">Tidak ada paket aktif yang cocok.</p> : (
                   <div className="pc-cards">
                     {visible.map((p) => (
-                      <button aria-pressed={pkg?.id === p.id} className={`pc-card${pkg?.id === p.id ? ' is-selected' : ''}`} key={p.id} onClick={() => setPkg(p)} type="button">
-                        <span className="pc-card__head">
-                          <strong>{p.name}</strong>
-                          {pkg?.id === p.id ? <span className="pc-card__check"><Icon name="check" size={14} /></span> : null}
-                        </span>
-                        <span className="pc-card__desc">{p.description || 'Tanpa deskripsi'}</span>
-                        <StageChips pkg={p} />
-                        <span className="pc-card__price">{rupiah(p.price)}</span>
-                        <PackageMeta pkg={p} />
-                      </button>
+                      <div className={`pc-card${pkg?.id === p.id ? ' is-selected' : ''}`} key={p.id}>
+                        <ManagerPackageCard item={p} onMenu={() => setPkg(p)} onSelect={() => setPkg(p)} />
+                      </div>
                     ))}
                   </div>
                 )}
@@ -232,23 +210,18 @@ export default function ManagerProjectCreatePage() {
                 <div className="pc-summary__block">
                   <h3>Paket yang dipilih</h3>
                   {pkg ? (
-                    <div className="pc-picked">
-                      <div className="pc-picked__head">
-                        <strong>{pkg.name}</strong>
-                        <button aria-label="Hapus paket" className="pc-icon-btn" onClick={() => setPkg(null)} type="button"><Icon name="close" size={14} /></button>
-                      </div>
-                      <StageChips pkg={pkg} />
-                      <PackageMeta pkg={pkg} />
-                      <span className="pc-card__price">{rupiah(pkg.price)}</span>
+                    <div className="pc-picked-package">
+                      <ManagerPackageCard item={pkg} onMenu={() => setPkg(null)} onSelect={() => undefined} />
+                      <button aria-label="Hapus paket" className="pc-icon-btn pc-picked-package__remove" onClick={() => setPkg(null)} type="button"><Icon name="close" size={14} /></button>
                     </div>
                   ) : (
-                    <div className="pc-placeholder"><Icon name="package" size={22} /><span>Kamu belum memilih paket</span></div>
+                    <div className="pc-placeholder pc-placeholder--tall"><span>Belum ada paket yang dipilih.<br />Pilih paket disebelah kiri</span></div>
                   )}
                 </div>
                 <div className="pc-summary__block">
                   <div className="pc-summary__row">
                     <h3>Klien</h3>
-                    <button className="pc-link" onClick={() => setPickerOpen(true)} type="button">{client ? 'Ganti' : 'Pilih Klien'}</button>
+                    {client ? <button className="pc-link" onClick={() => setPickerOpen(true)} type="button">Ganti</button> : null}
                   </div>
                   {client ? (
                     <div className="pc-picked pc-picked--client">
@@ -257,7 +230,7 @@ export default function ManagerProjectCreatePage() {
                       <button aria-label="Hapus klien" className="pc-icon-btn" onClick={() => setClient(null)} type="button"><Icon name="close" size={14} /></button>
                     </div>
                   ) : (
-                    <button className="pc-placeholder pc-placeholder--btn" onClick={() => setPickerOpen(true)} type="button"><Icon name="user" size={22} /><span>Belum ada klien dipilih</span></button>
+                    <button className="pc-placeholder pc-placeholder--btn" onClick={() => setPickerOpen(true)} type="button">Pilih Klien</button>
                   )}
                 </div>
                 <div className="pc-summary__block">
