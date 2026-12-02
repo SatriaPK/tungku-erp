@@ -92,6 +92,7 @@ Route::middleware(['auth:sanctum', 'active', 'role:manager'])
         Route::get('projects', [ProjectController::class, 'index']);
         Route::get('projects/{project}', [ProjectController::class, 'show'])->whereNumber('project');
         Route::post('projects', [ProjectController::class, 'store']);
+        Route::post('projects/coupon-preview', [ProjectController::class, 'previewCoupon'])->middleware('throttle:30,1');
 
         Route::post('track-progress/{progress}/submissions/{submission}/review', [TrackStageReviewController::class, 'store'])
             ->whereNumber(['progress', 'submission']);

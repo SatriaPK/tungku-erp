@@ -236,8 +236,19 @@ export interface ManagerClientOption {
 }
 
 export interface CreatedManagerProject {
-  project: { id: number; code: string; name: string; price: number; status: string; client_name: string | null }
+  project: { id: number; code: string; name: string; price: number; po_amount?: number; status: string; client_name: string | null }
   invoice: { id: number; invoice_number: string; total: number; status: string; due_date: string | null }
+  payment?: { id: number; amount: number; order_id: string; status: string } | null
+}
+
+export type ProjectPaymentMethod = 'cash' | 'transfer' | 'qris' | 'ewallet'
+export type ProjectPaymentPlan = 'dp' | 'full'
+
+export interface ProjectCouponPreview { code: string; subtotal: number; discount: number; total: number }
+
+export async function previewProjectCoupon(input: { coupon_code: string; package_id: number; client_id: number }): Promise<ProjectCouponPreview> {
+  const payload = await managerPackageRequest<{ data: ProjectCouponPreview }>('/api/v1/manager/projects/coupon-preview', { method: 'POST', body: input })
+  return payload.data
 }
 
 export async function getManagerClientOptions(): Promise<ManagerClientOption[]> {
@@ -257,7 +268,7 @@ export async function getAllActiveManagerPackages(): Promise<ManagerPackage[]> {
   return all
 }
 
-export async function createManagerProject(input: { package_id: number; client_id: number; name: string }): Promise<CreatedManagerProject> {
+export async function createManagerProject(input: { package_id: number; client_id: number; name: string; coupon_code?: string; payment_plan?: ProjectPaymentPlan; payment_method?: ProjectPaymentMethod }): Promise<CreatedManagerProject> {
   const payload = await managerPackageRequest<{ data: CreatedManagerProject }>('/api/v1/manager/projects', { method: 'POST', body: input })
   return payload.data
 }

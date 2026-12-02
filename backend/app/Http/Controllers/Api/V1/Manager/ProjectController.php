@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Manager;
 
+use App\Actions\Booking\ApplyBookingCoupon;
 use App\Actions\Project\CreateProjectFromPackage;
 use App\Actions\Project\LoadProjectCardProgress;
 use App\Http\Controllers\Controller;
@@ -76,17 +77,43 @@ class ProjectController extends Controller
             'package_id' => ['required', 'integer', 'exists:packages,id'],
             'client_id' => ['required', 'integer', 'exists:users,id'],
             'name' => ['required', 'string', 'max:120'],
+            'coupon_code' => ['nullable', 'string', 'max:24'],
+            'payment_plan' => ['nullable', 'in:full,dp'],
+            'payment_method' => ['nullable', 'in:cash,transfer,qris,ewallet'],
         ]);
 
         try {
-            $result = $action->execute($request->user(), Package::findOrFail($data['package_id']), User::findOrFail($data['client_id']), $data['name']);
+            $result = $action->execute($request->user(), Package::findOrFail($data['package_id']), User::findOrFail($data['client_id']), $data['name'], [
+                'coupon_code' => $data['coupon_code'] ?? null,
+                'payment_plan' => $data['payment_plan'] ?? 'full',
+                'payment_method' => $data['payment_method'] ?? null,
+            ]);
         } catch (InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
 
         return response()->json(['data' => [
-            'project' => $result['project']->only(['id', 'code', 'name', 'price']) + ['status' => $result['project']->status?->value, 'client_name' => $result['project']->client?->name],
+            'project' => $result['project']->only(['id', 'code', 'name', 'price', 'po_amount']) + ['status' => $result['project']->status?->value, 'client_name' => $result['project']->client?->name],
             'invoice' => $result['invoice']->only(['id', 'invoice_number', 'total']) + ['status' => $result['invoice']->status?->value, 'due_date' => $result['invoice']->due_date?->toDateString()],
+            'payment' => $result['payment'] === null ? null : $result['payment']->only(['id', 'amount', 'order_id']) + ['status' => $result['payment']->status->value],
         ]], 201);
+    }
+
+    /** Pratinjau kupon di langkah "Detail & Pembayaran" sebelum project dibuat. */
+    public function previewCoupon(Request $request, ApplyBookingCoupon $coupons): JsonResponse
+    {
+        $data = $request->validate([
+            'coupon_code' => ['required', 'string', 'max:24'],
+            'package_id' => ['required', 'integer', 'exists:packages,id'],
+            'client_id' => ['required', 'integer', 'exists:users,id'],
+        ]);
+        $subtotal = (int) Package::findOrFail($data['package_id'])->price;
+        $coupon = $coupons->find($data['coupon_code']);
+        $discount = $coupons->discount($coupon, $subtotal, (int) $data['client_id'], (int) $data['package_id']);
+        if ($discount < 1) {
+            return response()->json(['message' => 'Kupon tidak memberikan potongan untuk paket ini.', 'errors' => ['coupon_code' => ['Kupon tidak memberikan potongan untuk paket ini.']]], 422);
+        }
+
+        return response()->json(['data' => ['code' => $coupon->code, 'subtotal' => $subtotal, 'discount' => $discount, 'total' => $subtotal - $discount]]);
     }
 }
