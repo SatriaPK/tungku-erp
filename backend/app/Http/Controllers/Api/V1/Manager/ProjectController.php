@@ -6,6 +6,7 @@ use App\Actions\Project\CreateProjectFromPackage;
 use App\Actions\Project\LoadProjectCardProgress;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Manager\ProjectIndexRequest;
+use App\Http\Resources\Manager\ProjectDetailResource;
 use App\Http\Resources\Manager\ProjectIndexResource;
 use App\Models\Package;
 use App\Models\Project;
@@ -51,6 +52,19 @@ class ProjectController extends Controller
         app(LoadProjectCardProgress::class)->execute($projects->getCollection(), $stageValue);
 
         return ProjectIndexResource::collection($projects);
+    }
+
+    public function show(Project $project): ProjectDetailResource
+    {
+        $project->load([
+            'client', 'package', 'payments',
+            'stages.operator',
+            'stages.trackProgress.track',
+            'stages.trackProgress.approver:id,name',
+            'stages.trackProgress.submissions.reviewedBy:id,name',
+        ]);
+
+        return new ProjectDetailResource($project);
     }
 
     /**

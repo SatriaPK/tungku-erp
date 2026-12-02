@@ -5,10 +5,12 @@ import { getManagerNavigationLabels, type ManagerNavigationPath } from './manage
 export interface UpperNavBarProps {
   path?: ManagerNavigationPath
   title?: string
+  /** Breadcrumb lengkap; default "<bagian> / <judul>". */
+  breadcrumb?: string
   tools?: ReactNode
 }
 
-export function UpperNavBar({ path, title, tools }: UpperNavBarProps) {
+export function UpperNavBar({ path, title, breadcrumb, tools }: UpperNavBarProps) {
   const currentPath = typeof window === 'undefined' ? '/dashboard' : window.location.pathname
   const labels = getManagerNavigationLabels(path ?? (currentPath as ManagerNavigationPath))
   const pageTitle = title ?? labels.page
@@ -16,7 +18,7 @@ export function UpperNavBar({ path, title, tools }: UpperNavBarProps) {
   return (
     <header className="manager-topbar">
       <div className="manager-topbar__heading">
-        <span className="manager-breadcrumb">{labels.section} / {pageTitle}</span>
+        <span className="manager-breadcrumb">{breadcrumb ?? `${labels.section} / ${pageTitle}`}</span>
         <h1>{pageTitle}</h1>
       </div>
       {tools ?? <ManagerTopbarTools />}

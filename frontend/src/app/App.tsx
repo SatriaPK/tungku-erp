@@ -7,6 +7,7 @@ const ManagerDashboard = lazy(() => import('../features/manager/dashboard/Manage
 const ManagerPackagesPage = lazy(() => import('../features/manager/packages/ManagerPackagesPage'))
 const ManagerProjectsPage = lazy(() => import('../features/manager/projects/ManagerProjectsPage'))
 const ManagerProjectCreatePage = lazy(() => import('../features/manager/projects/ManagerProjectCreatePage'))
+const ManagerProjectDetailPage = lazy(() => import('../features/manager/projects/ManagerProjectDetailPage'))
 const ManagerOperatorsPage = lazy(() => import('../features/manager/operators/ManagerOperatorsPage'))
 const OperatorPortal = lazy(() => import('../features/operator/OperatorPortal'))
 import ManagerPlaceholderPage from '../features/manager/placeholder/ManagerPlaceholderPage'
@@ -226,7 +227,7 @@ function ManagerPackagesRoute() {
   return <Suspense fallback={<LoadingScreen label="Memuat manajemen paket" />}><ManagerPackagesPage /></Suspense>
 }
 
-function ManagerProjectsRoute({ create = false }: { create?: boolean }) {
+function ManagerProjectsRoute({ create = false, detail = false }: { create?: boolean; detail?: boolean }) {
   const [state, setState] = useState<{ status: 'loading' | 'allowed' | 'denied'; message?: string }>({ status: 'loading' })
 
   useEffect(() => {
@@ -241,7 +242,7 @@ function ManagerProjectsRoute({ create = false }: { create?: boolean }) {
 
   if (state.status === 'loading') return <LoadingScreen label="Memeriksa sesi Manager" />
   if (state.status === 'denied') return <main className="app-root"><p role="alert">{state.message ?? 'Halaman ini hanya tersedia untuk Manager.'}</p><a href="/staff/login">Masuk portal Studio</a></main>
-  return <Suspense fallback={<LoadingScreen label="Memuat project manager" />}>{create ? <ManagerProjectCreatePage /> : <ManagerProjectsPage />}</Suspense>
+  return <Suspense fallback={<LoadingScreen label="Memuat project manager" />}>{create ? <ManagerProjectCreatePage /> : detail ? <ManagerProjectDetailPage /> : <ManagerProjectsPage />}</Suspense>
 }
 
 function ManagerPlaceholderRoute({ path }: { path: ManagerPagePath }) {
@@ -321,6 +322,7 @@ function ManagerRoutes() {
         <Route element={<ManagerPackagesRoute />} path="/manajemen-paket" />
         <Route element={<ManagerProjectsRoute />} path="/project" />
         <Route element={<ManagerProjectsRoute create />} path="/project/buat" />
+        <Route element={<ManagerProjectsRoute detail />} path="/project/:id" />
         <Route element={<ManagerOperatorsRoute />} path="/operator" />
         <Route element={<Suspense fallback={<LoadingScreen label="Memuat tugas Operator" />}><OperatorPortal /></Suspense>} path="/operator/workspace" />
         {Object.keys(managerPages).filter((path) => path !== '/manajemen-paket' && path !== '/project').map((path) => (

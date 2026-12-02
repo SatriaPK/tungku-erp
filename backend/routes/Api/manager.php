@@ -90,6 +90,7 @@ Route::middleware(['auth:sanctum', 'active', 'role:manager'])
         Route::post('projects/{project}/assignments', [ProjectAssignmentController::class, 'store'])
             ->whereNumber('project');
         Route::get('projects', [ProjectController::class, 'index']);
+        Route::get('projects/{project}', [ProjectController::class, 'show'])->whereNumber('project');
         Route::post('projects', [ProjectController::class, 'store']);
 
         Route::post('track-progress/{progress}/submissions/{submission}/review', [TrackStageReviewController::class, 'store'])

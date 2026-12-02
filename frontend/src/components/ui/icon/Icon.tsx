@@ -16,6 +16,14 @@ import IconDashboard from '~icons/figma/dashboard'
 import IconDataTable from '~icons/figma/data-table'
 import IconDelete from '~icons/figma/delete'
 import IconErrorOutline from '~icons/figma/error-outline'
+import IconPlayCircle from '~icons/figma/play-circle'
+import IconHistory from '~icons/figma/history'
+import IconLink from '~icons/figma/link'
+import IconNotes from '~icons/figma/notes'
+import IconSynchronize from '~icons/figma/synchronize'
+import IconClockLoader from '~icons/figma/clock-loader-20'
+import IconCancel from '~icons/figma/cancel'
+import IconContentCopy from '~icons/figma/content-copy'
 import IconDiscount from '~icons/figma/discount'
 import IconDocument from '~icons/figma/document'
 import IconDone from '~icons/figma/done'
@@ -89,6 +97,14 @@ const iconComponents = {
   discount: IconDiscount,
   dollar: IconPayments,
   download: IconDownload,
+  cancel: IconCancel,
+  'clock-loader': IconClockLoader,
+  copy: IconContentCopy,
+  history: IconHistory,
+  link: IconLink,
+  notes: IconNotes,
+  'play-circle': IconPlayCircle,
+  sync: IconSynchronize,
   edit: IconEdit,
   'error-outline': IconErrorOutline,
   'ellipsis-vertical': IconMoreVert,

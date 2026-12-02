@@ -125,4 +125,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(PayrollItem::class, 'operator_id');
     }
+
+    /** URL foto profil (lihat AvatarController), atau null bila belum ada. */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path
+            ? route('auth.avatar.show', ['user' => $this->id, 'v' => substr(md5($this->avatar_path), 0, 8)])
+            : null;
+    }
 }
