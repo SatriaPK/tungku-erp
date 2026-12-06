@@ -14,6 +14,20 @@ test('manager workspace loads client choices and invoices', function () {
         ->assertJsonFragment(['id' => $invoice->id]);
 });
 
+test('manager invoice list searches by client and filters by invoice status', function () {
+    $manager = User::factory()->manager()->create();
+    $nara = User::factory()->client()->create(['name' => 'Nara Pratama']);
+    $other = User::factory()->client()->create(['name' => 'Dita Laras']);
+    $paid = Invoice::factory()->create(['client_id' => $nara->id, 'status' => 'paid']);
+    $draft = Invoice::factory()->create(['client_id' => $other->id, 'status' => 'draft']);
+
+    $this->actingAs($manager)->getJson('/api/v1/manager/invoices?search=Nara')->assertOk()
+        ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $paid->id)->assertJsonPath('data.0.client.name', 'Nara Pratama');
+    $this->getJson('/api/v1/manager/invoices?status=draft')->assertOk()
+        ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $draft->id);
+    $this->getJson('/api/v1/manager/invoices?status=bogus')->assertUnprocessable();
+});
+
 test('manager can edit and remove an unassigned operator', function () {
     $manager = User::factory()->manager()->create();
     $operator = User::factory()->operator()->create();

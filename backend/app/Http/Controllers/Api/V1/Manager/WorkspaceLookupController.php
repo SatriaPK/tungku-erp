@@ -23,8 +23,23 @@ class WorkspaceLookupController extends Controller
         ])->values()]);
     }
 
-    public function invoices(): AnonymousResourceCollection
+    /** Daftar invoice: cari project/klien, filter status project & status invoice. */
+    public function invoices(\Illuminate\Http\Request $request): AnonymousResourceCollection
     {
-        return InvoiceListResource::collection(Invoice::query()->with(['project', 'client'])->latest()->paginate(15));
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'project_status' => ['nullable', 'in:pending_payment,awaiting_assignment,in_progress,awaiting_final_payment,completed,cancelled'],
+            'status' => ['nullable', 'in:draft,issued,paid,cancelled,refunded'],
+        ]);
+        $search = $filters['search'] ?? null;
+
+        return InvoiceListResource::collection(Invoice::query()->with(['project', 'client'])
+            ->when($search, fn ($q) => $q->where(fn ($q) => $q
+                ->whereHas('project', fn ($p) => $p->where('name', 'like', "%{$search}%"))
+                ->orWhereHas('client', fn ($c) => $c->where('name', 'like', "%{$search}%"))
+                ->orWhere('invoice_number', 'like', "%{$search}%")))
+            ->when($filters['project_status'] ?? null, fn ($q, $s) => $q->whereHas('project', fn ($p) => $p->where('status', $s)))
+            ->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
+            ->latest()->paginate(15));
     }
 }

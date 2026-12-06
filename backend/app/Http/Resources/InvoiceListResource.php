@@ -41,8 +41,13 @@ class InvoiceListResource extends JsonResource
                 return $project ? [
                     'id' => $project->id,
                     'name' => $project->name,
+                    'status' => $project->status?->value,
+                    'status_label' => $project->status?->label(),
+                    'package_name' => $project->package_snapshot['name'] ?? null,
+                    'created_at' => $project->created_at?->toDateString(),
                 ] : null;
             }),
+            'client' => $this->whenLoaded('client', fn () => $this->client ? ['id' => $this->client->id, 'name' => $this->client->name] : null),
         ];
     }
 
