@@ -26,6 +26,7 @@ class InventoryController extends Controller
             'search' => ['sometimes', 'string', 'max:100'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
             'include_deleted' => ['sometimes', 'boolean'],
+            'only_deleted' => ['sometimes', 'boolean'],
         ]);
 
         $inventories = Inventory::query()
@@ -38,10 +39,30 @@ class InventoryController extends Controller
                     ->orWhere('name', 'like', '%'.$filters['search'].'%');
             }))
             ->when($request->boolean('include_deleted'), fn ($query) => $query->withTrashed())
+            ->when($request->boolean('only_deleted'), fn ($query) => $query->onlyTrashed()->reorder()->orderByDesc('deleted_at'))
             ->orderByDesc('id')
             ->paginate($filters['per_page'] ?? 15);
 
         return InventoryResource::collection($inventories);
+    }
+
+    /** Ringkasan kartu atas halaman Inventaris. */
+    public function summary(): JsonResponse
+    {
+        $owned = Inventory::query()->whereIn('status', ['active', 'in_repair'])->get();
+
+        return response()->json(['data' => [
+            'total' => Inventory::query()->count(),
+            'in_repair' => $owned->where('status', \App\Enum\InventoryStatus::InRepair)->count(),
+            'book_value_total' => (int) $owned->sum(fn (Inventory $item) => $item->bookValue()),
+            'monthly_depreciation_total' => (int) $owned->sum(fn (Inventory $item) => $item->monthlyDepreciation()),
+        ]]);
+    }
+
+    /** Ruangan untuk pilihan penempatan aset. */
+    public function rooms(): JsonResponse
+    {
+        return response()->json(['data' => \App\Models\Room::query()->orderBy('name')->get(['id', 'name'])]);
     }
 
     public function store(InventoryRequest $request, SaveInventory $action): JsonResponse

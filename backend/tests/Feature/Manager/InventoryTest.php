@@ -250,3 +250,18 @@ it('rejects invalid disposal transitions, dates, values, and attempts on soft-de
         'type' => 'disposed', 'disposed_on' => '2026-02-01',
     ])->assertNotFound();
 });
+
+it('summarises owned assets, lists rooms and lists deleted assets for history', function () {
+    $category = InventoryCategory::create(['name' => 'Kategori Uji Ringkasan', 'is_active' => true]);
+    $room = Room::factory()->create(['name' => 'Studio A']);
+    $kept = Inventory::create(inventoryPayload($category, ['code' => 'AST-001', 'status' => InventoryStatus::InRepair, 'created_by' => auth()->id()]));
+    $gone = Inventory::create(inventoryPayload($category, ['code' => 'AST-002', 'created_by' => auth()->id()]));
+    $gone->delete();
+
+    $this->getJson('/api/v1/manager/inventories/summary')->assertOk()
+        ->assertJsonPath('data.total', 1)->assertJsonPath('data.in_repair', 1)
+        ->assertJsonPath('data.book_value_total', $kept->bookValue());
+    $this->getJson('/api/v1/manager/rooms')->assertOk()->assertJsonFragment(['id' => $room->id, 'name' => 'Studio A']);
+    $this->getJson('/api/v1/manager/inventories?only_deleted=1')->assertOk()
+        ->assertJsonCount(1, 'data')->assertJsonPath('data.0.code', 'AST-002');
+});

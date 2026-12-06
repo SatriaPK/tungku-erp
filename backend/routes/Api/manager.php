@@ -55,6 +55,8 @@ Route::middleware(['auth:sanctum', 'active', 'role:manager'])
         Route::apiResource('inventory-categories', InventoryCategoryController::class)
             ->parameters(['inventory-categories' => 'inventory_category'])
             ->whereNumber('inventory_category');
+        Route::get('inventories/summary', [InventoryController::class, 'summary']);
+        Route::get('rooms', [InventoryController::class, 'rooms']);
         Route::apiResource('inventories', InventoryController::class)->whereNumber('inventory');
         Route::post('inventories/{inventory}/dispose', [InventoryController::class, 'dispose'])->whereNumber('inventory');
         Route::get('finance/monthly-summary', [MonthlyFinanceSummaryController::class, 'show'])->middleware('throttle:expensive-read');
