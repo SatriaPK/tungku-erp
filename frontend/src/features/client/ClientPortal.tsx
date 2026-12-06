@@ -83,7 +83,7 @@ function ClientPackages({ user, onUserChange }: { user: AuthUser; onUserChange: 
   const navigate = useNavigate()
   const location = useLocation()
   const isPackagePage = location.pathname === '/client/packages'
-  const view = location.pathname === '/client/booking' ? 'booking' : location.pathname === '/client/penawaran' ? 'penawaran' : location.pathname === '/client/project' ? 'project' : location.pathname === '/client/transaksi' ? 'transaksi' : 'dashboard'
+  const view = location.pathname === '/client/booking' ? 'booking' : location.pathname === '/client/penawaran' ? 'penawaran' : location.pathname === '/client/project' ? 'project' : location.pathname.startsWith('/client/project/') ? 'project-detail' : location.pathname === '/client/transaksi' ? 'transaksi' : 'dashboard'
   const [packages, setPackages] = useState<ClientPackage[]>([])
   const [prices, setPrices] = useState<BasePrice[]>([])
   const [quotations, setQuotations] = useState<Quotation[]>([])
@@ -265,7 +265,7 @@ function ClientPackages({ user, onUserChange }: { user: AuthUser; onUserChange: 
     </header>
 
     <main className="client-content" id="client-content">
-      {!isPackagePage ? <ClientWorkspace view={view} /> : <>
+      {!isPackagePage ? <ClientWorkspace view={view} name={user.name} /> : <>
       <div className="client-page-heading"><h1>Paket yang Kami Sediakan</h1><p>Pilih paket siap pakai atau buat penawaran kustom untuk proyek Anda. Setiap langkah sudah jelas agar tim dan manager bisa melanjutkan ke tahap berikutnya tanpa keraguan.</p></div>
       {notice && <Notice success>{notice}</Notice>}
       {actionError && !confirming && !responseAction && <Notice>{actionError}</Notice>}
