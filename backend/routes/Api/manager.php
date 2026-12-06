@@ -35,6 +35,7 @@ Route::middleware(['auth:sanctum', 'active', 'role:manager'])
         Route::put('coupons/{coupon}', [CouponController::class, 'update']);
         Route::get('dashboard', [DashboardController::class, 'show']);
         Route::get('clients', [WorkspaceLookupController::class, 'clients']);
+        Route::post('clients', [WorkspaceLookupController::class, 'storeClient'])->middleware('throttle:20,1');
         Route::get('invoices', [WorkspaceLookupController::class, 'invoices']);
         Route::get('dashboard/operator-activities', [DashboardController::class, 'activities']);
         Route::get('operators', [OperatorController::class, 'index']);

@@ -6,6 +6,7 @@ import ManagerCouponsPage from '../coupons/ManagerCouponsPage'
 import ManagerBookingPage from '../booking/ManagerBookingPage'
 import ManagerInvoicesPage from '../invoices/ManagerInvoicesPage'
 import ManagerInventoryPage from '../inventory/ManagerInventoryPage'
+import ManagerCrmPage from '../crm/ManagerCrmPage'
 import ManagerWorkspace, { type Section } from '../workspace/ManagerWorkspace'
 import '../dashboard/ManagerDashboard.css'
 import './manager-placeholder-page.css'
@@ -33,7 +34,7 @@ export default function ManagerPlaceholderPage({ path }: { path: ManagerPagePath
       <ManagerSideNav managerName={managerName} />
       <main className="manager-main manager-placeholder">
         <UpperNavBar path={path} title={title} />
-        <div className="manager-placeholder__content">{path === '/kupon' ? <ManagerCouponsPage /> : path === '/booking' ? <ManagerBookingPage /> : path === '/invoice' ? <ManagerInvoicesPage /> : path === '/inventaris' ? <ManagerInventoryPage /> : <ManagerWorkspace section={sections[path]} />}</div>
+        <div className="manager-placeholder__content">{path === '/kupon' ? <ManagerCouponsPage /> : path === '/booking' ? <ManagerBookingPage /> : path === '/invoice' ? <ManagerInvoicesPage /> : path === '/inventaris' ? <ManagerInventoryPage /> : path === '/crm' ? <ManagerCrmPage /> : <ManagerWorkspace section={sections[path]} />}</div>
       </main>
     </div>
   )

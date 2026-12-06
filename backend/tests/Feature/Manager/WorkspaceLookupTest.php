@@ -28,6 +28,19 @@ test('manager invoice list searches by client and filters by invoice status', fu
     $this->getJson('/api/v1/manager/invoices?status=bogus')->assertUnprocessable();
 });
 
+test('manager creates a client account without crm consent', function () {
+    $manager = User::factory()->manager()->create();
+    $this->actingAs($manager)->postJson('/api/v1/manager/clients', [
+        'name' => 'Alya Pramesti', 'email' => 'ALYA@example.com', 'phone' => '0812 3456 7890', 'password' => 'Ts8!kR2#vP6x',
+    ])->assertCreated()->assertJsonPath('data.role', 'client')->assertJsonPath('data.crm_consent', false);
+    $client = User::where('email', 'alya@example.com')->firstOrFail();
+    expect($client->phone)->toBe('6281234567890')->and($client->is_active)->toBeTrue();
+    $this->postJson('/api/v1/manager/clients', ['name' => 'X', 'email' => 'alya@example.com', 'phone' => '081234567890', 'password' => 'short'])
+        ->assertUnprocessable()->assertJsonValidationErrors(['email', 'password']);
+    $operator = User::factory()->operator()->create();
+    $this->actingAs($operator)->postJson('/api/v1/manager/clients', [])->assertForbidden();
+});
+
 test('manager can edit and remove an unassigned operator', function () {
     $manager = User::factory()->manager()->create();
     $operator = User::factory()->operator()->create();

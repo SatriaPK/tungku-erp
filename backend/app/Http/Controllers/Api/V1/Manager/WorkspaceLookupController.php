@@ -23,6 +23,28 @@ class WorkspaceLookupController extends Controller
         ])->values()]);
     }
 
+    /** CRM "Tambah Klien": Manager membuat akun klien. Akun baru belum memiliki persetujuan email CRM. */
+    public function storeClient(\Illuminate\Http\Request $request, \App\Actions\Auth\RegisterClient $register): \Illuminate\Http\JsonResponse
+    {
+        $digits = preg_replace('/\D+/', '', (string) $request->input('phone'));
+        if (str_starts_with($digits, '0')) {
+            $digits = '62'.substr($digits, 1);
+        }
+        $request->merge(['email' => \Illuminate\Support\Str::lower(trim((string) $request->input('email'))), 'phone' => $digits]);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['required', 'string', 'regex:/^628\d{8,11}$/'],
+            'password' => ['required', 'string', \Illuminate\Validation\Rules\Password::min(8)],
+        ], [
+            'email.unique' => 'Email ini sudah terdaftar.',
+            'phone.regex' => 'Gunakan nomor seluler Indonesia, misalnya 081234567890.',
+        ]);
+        $client = $register->handle($data + ['crm_consent' => false]);
+
+        return response()->json(['data' => (new UserResource($client))->resolve() + ['is_active' => true]], 201);
+    }
+
     /** Daftar invoice: cari project/klien, filter status project & status invoice. */
     public function invoices(\Illuminate\Http\Request $request): AnonymousResourceCollection
     {
