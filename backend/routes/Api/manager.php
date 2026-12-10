@@ -52,6 +52,7 @@ Route::middleware(['auth:sanctum', 'active', 'role:manager'])
         Route::post('crm/campaigns/{campaign}/dispatch', [CRMCampaignController::class, 'dispatch'])->whereNumber('campaign')->middleware('throttle:bulk-write');
 
         Route::apiResource('expense-categories', ExpenseCategoryController::class);
+        Route::get('expenses/summary', [ExpenseController::class, 'summary']);
         Route::apiResource('expenses', ExpenseController::class);
         Route::apiResource('inventory-categories', InventoryCategoryController::class)
             ->parameters(['inventory-categories' => 'inventory_category'])

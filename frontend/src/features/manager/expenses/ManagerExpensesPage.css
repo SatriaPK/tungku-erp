@@ -1,0 +1,62 @@
+.exp-page { display: flex; flex-direction: column; gap: 14px; }
+.exp-card { overflow: hidden; border: 1px solid var(--ts-outline-variant); border-radius: 8px; background: var(--ts-surface); }
+.exp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--ts-outline-variant); padding: 12px 16px; }
+.exp-head__title { display: flex; align-items: center; gap: 12px; }
+.exp-head__title h2 { margin: 0; color: var(--ts-on-surface); font-size: 22px; font-weight: 400; }
+.exp-period { display: inline-flex; align-items: center; gap: 4px; border-radius: 4px; padding: 3px 8px; font-size: 11px; }
+.exp-period--draft { background: #ece0de; color: #3b2b29; }
+.exp-period--final { background: #ffdcbe; color: #6d4c00; }
+.exp-head__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.exp-field { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; border: 1px solid var(--ts-outline-variant); border-radius: 4px; padding: 0 10px; color: var(--ts-on-surface-variant); }
+.exp-field input { border: 0; background: none; color: var(--ts-on-surface); font: inherit; font-size: 13px; outline: 0; }
+.exp-select { min-width: 180px; min-height: 40px; border: 1px solid var(--ts-outline-variant); border-radius: 4px; padding: 0 10px; background: var(--ts-surface); color: var(--ts-on-surface); font: inherit; font-size: 13px; }
+.exp-overview { display: grid; grid-template-columns: minmax(220px, 0.35fr) 1fr; border-bottom: 1px solid var(--ts-outline-variant); }
+.exp-total { display: flex; flex-direction: column; justify-content: center; gap: 6px; border-right: 1px solid var(--ts-outline-variant); padding: 20px 16px; }
+.exp-total span { color: var(--ts-on-surface-variant); font-size: 12px; }
+.exp-total strong { color: var(--ts-on-surface); font-size: 28px; font-weight: 600; }
+.exp-total small { display: inline-flex; align-items: center; gap: 4px; color: var(--ts-on-surface-variant); font-size: 11px; }
+.exp-total small.is-up svg { color: #c0392b; }
+.exp-total small.is-down svg { color: #006d3b; }
+.exp-breakdown { padding: 16px; }
+.exp-breakdown h3 { margin: 0 0 12px; font-size: 13px; font-weight: 600; }
+.exp-breakdown ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px 28px; margin: 0; padding: 0; list-style: none; }
+.exp-breakdown li { display: grid; grid-template-columns: 100px 1fr auto; align-items: center; gap: 12px; font-size: 12px; }
+.exp-breakdown li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.exp-breakdown li b { font-weight: 400; }
+.exp-bar { overflow: hidden; height: 6px; border-radius: 999px; background: #f1ecea; }
+.exp-bar i { display: block; height: 100%; border-radius: inherit; }
+.exp-bar--red { background: #c0392b; }
+.exp-bar--dark { background: #1f1a19; }
+.exp-bar--gold { background: #7a5c00; }
+.exp-bar--green { background: #00703c; }
+.exp-muted { margin: 0; color: var(--ts-on-surface-variant); font-size: 12px; }
+.exp-table-wrap { overflow-x: auto; }
+.exp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.exp-table th { padding: 12px 16px; border-bottom: 1px solid var(--ts-outline-variant); background: #fbf7f6; font-weight: 500; text-align: left; white-space: nowrap; }
+.exp-table td { height: 46px; padding: 0 16px; border-bottom: 1px solid var(--ts-outline-variant); }
+.exp-actions { white-space: nowrap; }
+.exp-actions button { margin-right: 12px; border: 0; padding: 0; background: none; color: var(--ts-primary); font: inherit; font-size: 12px; cursor: pointer; }
+.exp-actions button:hover { text-decoration: underline; }
+.exp-state { padding: 32px 16px; color: var(--ts-on-surface-variant); text-align: center; }
+.exp-foot { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; color: var(--ts-on-surface-variant); font-size: 11px; }
+.exp-pager { display: inline-flex; overflow: hidden; border: 1px solid var(--ts-outline-variant); border-radius: 4px; }
+.exp-pager button, .exp-pager span { display: inline-grid; width: 28px; height: 28px; place-items: center; border: 0; background: var(--ts-surface); color: var(--ts-on-surface); font-size: 11px; }
+.exp-pager span { border-inline: 1px solid var(--ts-outline-variant); background: #f4ebe9; }
+.exp-pager button { cursor: pointer; }
+.exp-pager button:disabled { color: #c9bdbb; cursor: default; }
+.exp-locked { display: flex; align-items: center; gap: 8px; margin: 0; border-radius: 6px; padding: 10px 14px; background: #ffdcbe; color: #6d4c00; font-size: 12px; }
+.exp-overlay { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 24px; background: rgb(0 0 0 / 42%); }
+.exp-modal { display: flex; width: min(440px, 100%); max-height: calc(100dvh - 48px); flex-direction: column; gap: 12px; overflow-y: auto; border-radius: 8px; padding: 20px; background: var(--ts-surface); }
+.exp-modal p { margin: 0; font-size: 14px; }
+.exp-modal__head { display: flex; align-items: center; justify-content: space-between; }
+.exp-modal__head h2 { margin: 0; font-size: 22px; font-weight: 400; }
+.exp-modal__head button { border: 0; background: none; color: var(--ts-on-surface-variant); cursor: pointer; }
+.exp-modal__foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+.exp-label { display: flex; flex-direction: column; gap: 6px; color: var(--ts-on-surface-variant); font-size: 12px; }
+.exp-label input, .exp-label select { min-height: 40px; border: 1px solid var(--ts-outline-variant); border-radius: 4px; padding: 0 10px; background: var(--ts-surface); color: var(--ts-on-surface); font: inherit; font-size: 14px; }
+.exp-error { color: #ba1a1a; font-size: 12px !important; }
+.exp-detail { display: grid; gap: 10px; margin: 0; }
+.exp-detail div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid #f3eceb; padding-bottom: 8px; font-size: 13px; }
+.exp-detail dt { color: var(--ts-on-surface-variant); }
+.exp-detail dd { margin: 0; text-align: right; }
+@media (max-width: 860px) { .exp-overview { grid-template-columns: 1fr; } .exp-total { border-right: 0; border-bottom: 1px solid var(--ts-outline-variant); } }
