@@ -7,6 +7,7 @@ import {
   type BookingAvailability, type ClientBooking, type Collection, type Quotation,
 } from './client-api'
 import './client-workspace.css'
+import { BookingCalendar } from './BookingCalendar'
 import { ClientDashboard, ClientProjectDetail, ClientProjects, ClientTransactions } from './ClientPages'
 
 type View = 'dashboard' | 'booking' | 'penawaran' | 'project' | 'project-detail' | 'transaksi'
@@ -89,14 +90,19 @@ function BookingPage() {
     setBusy(true); setError(''); setMessage('')
     try {
       const result = await holdBooking(Number(roomId), timestamp(start), timestamp(end), { ...(type === 'package' ? { package_id: Number(id) } : { quotation_id: Number(id) }), ...(coupon ? { coupon_code: coupon.code } : {}) })
-      setCreated(true); bookings.reload()
+      setCreated(true); bookings.reload(); setCalendarVersion((value) => value + 1)
       setMessage(`Jadwal berhasil ditahan${result.data.held_until ? ` sampai ${offerDate(result.data.held_until)}` : ''}. Selesaikan pembayaran melalui invoice agar booking dikonfirmasi.`)
     } catch (failure) { setError(getApiErrorMessage(failure)); setAvailable(null) }
     finally { setBusy(false) }
   }
+  const [calendarVersion, setCalendarVersion] = useState(0)
+  function pickDay(date: string) {
+    setStart(`${date}T10:00`); setEnd(`${date}T12:00`); setAvailable(null); setCreated(false)
+    document.getElementById('buat-booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
   const invalidDates = !start || !end || new Date(timestamp(end)).getTime() - new Date(timestamp(start)).getTime() < 60 * 60 * 1000
-  return <><PageHead title="Jadwal Booking" description="Pilih ruang dan waktu rekaman. Periksa ketersediaan sebelum menahan jadwal." />
-    <section className="client-workspace-panel client-booking-form"><h2>Buat Booking</h2><form onSubmit={check}><label>Paket atau penawaran<select disabled={busy} value={target} required onChange={(event) => { setTarget(event.target.value); setAvailable(null); setCoupon(null); setCouponError(''); setCreated(false) }}><option value="">Pilih paket atau penawaran</option>{packages.data.map((item) => <option key={item.id} value={`package:${item.id}`}>{item.name} · {rupiah(item.price)}</option>)}{accepted.map((item) => <option key={item.id} value={`quotation:${item.id}`}>{item.name} · Disetujui</option>)}</select></label>
+  return <><BookingCalendar version={calendarVersion} onPickDay={pickDay} />
+    <section className="client-workspace-panel client-booking-form" id="buat-booking"><h2>Buat Booking</h2><form onSubmit={check}><label>Paket atau penawaran<select disabled={busy} value={target} required onChange={(event) => { setTarget(event.target.value); setAvailable(null); setCoupon(null); setCouponError(''); setCreated(false) }}><option value="">Pilih paket atau penawaran</option>{packages.data.map((item) => <option key={item.id} value={`package:${item.id}`}>{item.name} · {rupiah(item.price)}</option>)}{accepted.map((item) => <option key={item.id} value={`quotation:${item.id}`}>{item.name} · Disetujui</option>)}</select></label>
       <label>Ruang rekaman<select value={roomId} required onChange={(event) => { setRoomId(event.target.value); setAvailable(null); setCreated(false) }}><option value="">Pilih ruang</option>{rooms.data.map((room) => <option key={room.id} value={room.id}>{room.name}</option>)}</select></label>
       <label>Mulai<input type="datetime-local" value={start} required onChange={(event) => { setStart(event.target.value); setAvailable(null); setCreated(false) }} /></label><label>Selesai<input type="datetime-local" value={end} required onChange={(event) => { setEnd(event.target.value); setAvailable(null); setCreated(false) }} /></label>
       <div className="client-coupon-field"><label>Kode kupon (opsional)<input value={couponCode} maxLength={24} placeholder="Masukkan kode kupon" disabled={busy || created} onChange={event => { setCouponCode(event.target.value.toUpperCase()); setCoupon(null); setCouponError('') }} /></label><Button variant="outlined" disabled={busy || created || !target || !couponCode.trim()} onClick={() => void applyCoupon()}>Terapkan Kupon</Button>{coupon && <Button variant="text" disabled={busy || created} onClick={() => { setCoupon(null); setCouponCode('') }}>Hapus Kupon</Button>}{couponError && <p role="alert" className="client-workspace-error">{couponError}</p>}{coupon && <div className="client-coupon-summary" role="status"><p>Kupon <strong>{coupon.code}</strong> berhasil diterapkan.</p><dl><dt>Harga awal</dt><dd>{rupiah(coupon.subtotal)}</dd><dt>Potongan kupon</dt><dd>-{rupiah(coupon.discount)}</dd><dt>Total setelah diskon</dt><dd><strong>{rupiah(coupon.total)}</strong></dd></dl><small>Satu kode berlaku untuk satu booking. Kode tidak dapat digunakan ulang setelah booking berhasil dibuat. Tagihan minimal Rp1.</small></div>}</div>
