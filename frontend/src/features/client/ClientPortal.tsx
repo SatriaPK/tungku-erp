@@ -251,7 +251,7 @@ function ClientPackages({ user, onUserChange }: { user: AuthUser; onUserChange: 
         <nav aria-label="Navigasi klien">
           <NavLink to="/client" end>Dashboard</NavLink>
           <NavLink to="/client/booking">Jadwal Booking</NavLink>
-          <NavLink to="/client/penawaran">Penawaran</NavLink>
+          <NavLink to="/client/packages">Paket</NavLink>
           <NavLink to="/client/project">Project</NavLink>
           <NavLink to="/client/transaksi">Transaksi</NavLink>
         </nav>
