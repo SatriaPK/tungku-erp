@@ -62,6 +62,7 @@ Route::middleware(['auth:sanctum', 'active', 'role:manager'])
         Route::apiResource('inventories', InventoryController::class)->whereNumber('inventory');
         Route::post('inventories/{inventory}/dispose', [InventoryController::class, 'dispose'])->whereNumber('inventory');
         Route::get('finance/monthly-summary', [MonthlyFinanceSummaryController::class, 'show'])->middleware('throttle:expensive-read');
+        Route::get('finance/report', [\App\Http\Controllers\Api\V1\Manager\FinanceReportController::class, 'show'])->middleware('throttle:expensive-read');
         Route::post('finance/payroll-finalization', [MonthlyPayrollFinalizationController::class, 'store']);
         Route::get('finance/payroll-allocations', [PayrollAllocationController::class, 'show']);
         Route::put('finance/payroll-allocations', [PayrollAllocationController::class, 'update']);
