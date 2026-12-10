@@ -65,3 +65,61 @@ test('history recommendations need at least one order', function () {
     $this->actingAs($client)->getJson('/api/v1/client/package-recommendations?source=history')
         ->assertUnprocessable()->assertJsonValidationErrors('source');
 });
+
+function orderPackage(User $client, Package $package, ProjectStatus $status = ProjectStatus::Completed): Project
+{
+    return Project::factory()->create([
+        'client_id' => $client->id, 'package_id' => $package->id, 'status' => $status, 'price' => 1000000,
+        'package_snapshot' => ['track_count' => 1, 'recording_hours' => 2, 'include_recording' => true, 'include_editing' => true, 'include_mixing' => true, 'include_mastering' => false],
+    ]);
+}
+
+test('personal recommendations fall back to popular packages for clients without history', function () {
+    $sent = null;
+    fakeRecommender($sent);
+    [$a, $b] = Package::factory()->count(2)->create(['name' => 'Paket Reguler']);
+    $demo = Package::factory()->create(['name' => 'DEMO Paket']);
+    $others = User::factory()->count(3)->create(['role' => 'client']);
+    $others->each(fn (User $u) => orderPackage($u, $b));
+    orderPackage($others[0], $a);
+    orderPackage($others[1], $demo);
+    $me = User::factory()->create(['role' => 'client']);
+
+    $response = $this->actingAs($me)->getJson('/api/v1/client/package-recommendations/personal')
+        ->assertOk()
+        ->assertJsonPath('data.mode', 'popular')
+        ->assertJsonPath('data.knn', [])
+        ->assertJsonPath('data.collaborative', [])
+        ->assertJsonPath('data.popular.0.package.id', $b->id)
+        ->assertJsonPath('data.popular.0.clients', 3)
+        ->assertJsonPath('data.popular.1.package.id', $a->id);
+    expect(collect($response->json('data.popular'))->pluck('package.id'))->not->toContain($demo->id);
+    expect($sent)->toBeNull();
+});
+
+test('personal recommendations combine history knn with collaborative filtering', function () {
+    $sent = null;
+    fakeRecommender($sent);
+    [$owned, $together, $unrelated] = Package::factory()->count(3)->create(['name' => 'Paket Reguler']);
+    $me = User::factory()->create(['role' => 'client']);
+    orderPackage($me, $owned);
+    $similar = User::factory()->create(['role' => 'client']);
+    orderPackage($similar, $owned);
+    orderPackage($similar, $together);
+    $stranger = User::factory()->create(['role' => 'client']);
+    orderPackage($stranger, $unrelated);
+    $cancelled = User::factory()->create(['role' => 'client']);
+    orderPackage($cancelled, $owned, ProjectStatus::Cancelled);
+    orderPackage($cancelled, $unrelated, ProjectStatus::Cancelled);
+
+    $this->actingAs($me)->getJson('/api/v1/client/package-recommendations/personal')
+        ->assertOk()
+        ->assertJsonPath('data.mode', 'history')
+        ->assertJsonPath('data.profile.orders', 1)
+        ->assertJsonCount(1, 'data.knn')
+        ->assertJsonCount(1, 'data.collaborative')
+        ->assertJsonPath('data.collaborative.0.package.id', $together->id)
+        ->assertJsonPath('data.collaborative.0.clients', 1)
+        ->assertJsonPath('data.collaborative.0.score', 100);
+    expect($sent['needs']['track_count'])->toBe(1);
+});

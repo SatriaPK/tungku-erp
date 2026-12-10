@@ -237,3 +237,18 @@
 
 .client-recommendation-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 .client-recommendation-profile { border-radius: 6px; padding: 10px 12px; background: #fff4d6; color: #3b2b29; }
+.client-package-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin: 0 0 20px; border: 1px solid var(--ts-outline-variant); border-radius: 8px; padding: 14px 16px; background: var(--ts-surface); }
+.client-package-filter > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.client-package-filter span { color: var(--ts-on-surface-variant); font-size: 12px; }
+.client-package-filter__stages button { min-height: 32px; border: 1px solid var(--ts-outline-variant); border-radius: 999px; padding: 0 14px; background: var(--ts-surface); color: var(--ts-on-surface); font: inherit; font-size: 12px; cursor: pointer; }
+.client-package-filter__stages button.is-selected { border-color: var(--ts-primary); background: var(--ts-primary); color: #fff; }
+.client-package-filter__price { flex-direction: column; align-items: flex-start !important; min-width: 260px; }
+.client-range { position: relative; width: 260px; height: 24px; }
+.client-range input { position: absolute; inset: 0; width: 100%; margin: 0; background: none; accent-color: var(--ts-primary); pointer-events: none; appearance: none; }
+.client-range input::-webkit-slider-thumb { pointer-events: auto; }
+.client-range input::-moz-range-thumb { pointer-events: auto; }
+.client-range input:first-child { background: linear-gradient(var(--ts-outline-variant), var(--ts-outline-variant)) center / 100% 3px no-repeat; }
+.client-range input::-webkit-slider-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--ts-primary); appearance: none; cursor: pointer; }
+.client-range input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--ts-primary); cursor: pointer; }
+.client-recommendation-subhead { margin: 20px 0 10px; font-size: 16px; font-weight: 600; }
+.client-recommendation-note { margin-top: 14px; color: var(--ts-on-surface-variant); font-size: 12px; }
