@@ -1,21 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Badge, Button, Icon } from '../../../components/ui'
 import { managerRequest, type Collection } from '../workspace/manager-api'
-import ManagerWorkspace from '../workspace/ManagerWorkspace'
 import type { Category } from '../expenses/expense-api'
+import { PricesTab, ProfileTab, StudioTab } from './SettingsTabs'
 import './ManagerSettingsPage.css'
 
-type Tab = 'studio' | 'expenses'
+const TABS = [['profile', 'Profil'], ['studio', 'Studio'], ['prices', 'Harga & Layanan'], ['expenses', 'Pengeluaran']] as const
+type Tab = typeof TABS[number][0]
 
 export default function ManagerSettingsPage() {
-  const [tab, setTab] = useState<Tab>('studio')
+  const [tab, setTab] = useState<Tab>('profile')
   return <section className="set-page">
     <div className="set-card">
       <nav className="set-tabs" role="tablist" aria-label="Bagian pengaturan">
-        <button type="button" role="tab" aria-selected={tab === 'studio'} className={tab === 'studio' ? 'is-active' : ''} onClick={() => setTab('studio')}>Studio</button>
-        <button type="button" role="tab" aria-selected={tab === 'expenses'} className={tab === 'expenses' ? 'is-active' : ''} onClick={() => setTab('expenses')}>Pengeluaran</button>
+        {TABS.map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'is-active' : ''} onClick={() => setTab(key)}>{label}</button>)}
       </nav>
-      {tab === 'studio' ? <div className="set-studio"><ManagerWorkspace section="settings" /></div> : <ExpenseCategories />}
+      {tab === 'profile' ? <ProfileTab /> : tab === 'studio' ? <StudioTab /> : tab === 'prices' ? <PricesTab /> : <ExpenseCategories />}
     </div>
   </section>
 }
@@ -95,10 +95,10 @@ function CategoryForm({ item, close, saved }: { item: Category | null; close: ()
     catch (f) { setError(f instanceof Error ? f.message : 'Gagal menyimpan kategori.') } finally { setBusy(false) }
   }
   return <div className="set-overlay" role="presentation" onClick={close}><form className="set-modal" role="dialog" aria-modal="true" aria-label={item ? 'Ubah kategori' : 'Tambah kategori'} onClick={(e) => e.stopPropagation()} onSubmit={(e) => void submit(e)}>
-    <div className="set-modal__head"><h2>{item ? 'Ubah Kategori' : 'Tambah Kategori'}</h2><button type="button" aria-label="Tutup" onClick={close}><Icon name="close" size={20} /></button></div>
-    <label className="set-label">Nama kategori<input required autoFocus maxLength={50} value={name} onChange={(e) => setName(e.target.value)} placeholder="Contoh: Operasional" /></label>
+    <div className="set-modal__head"><h2>{item ? 'Ubah Kategori' : 'Tambah Kategori'}</h2><button type="button" aria-label="Tutup" onClick={close}><Icon name="close" size={22} /></button></div>
+    <label className="set-label">Nama Kategori<input required autoFocus maxLength={50} value={name} onChange={(e) => setName(e.target.value)} placeholder="Contoh: Perawatan alat" /></label>
     {error && <p className="set-error" role="alert">{error}</p>}
-    <div className="set-modal__foot"><Button type="button" variant="text" onClick={close}>Batal</Button><Button type="submit" disabled={busy || !name.trim()}>{busy ? 'Menyimpan…' : 'Simpan'}</Button></div>
+    <div className="set-modal__foot"><Button type="button" variant="outlined" onClick={close}>Batal</Button><Button type="submit" disabled={busy || !name.trim()}>{busy ? 'Menyimpan…' : item ? 'Simpan Kategori' : 'Tambah Kategori'}</Button></div>
   </form></div>
 }
 
@@ -114,6 +114,6 @@ function DeleteCategory({ item, close, deleted }: { item: Category; close: () =>
     <div className="set-modal__head"><h2>Hapus Kategori?</h2></div>
     <p>Kategori “{item.name}” akan dihapus permanen. Kategori yang sudah dipakai di pengeluaran tidak bisa dihapus, nonaktifkan saja.</p>
     {error && <p className="set-error" role="alert">{error}</p>}
-    <div className="set-modal__foot"><Button variant="text" onClick={close}>Batal</Button><Button disabled={busy} onClick={() => void remove()}>{busy ? 'Menghapus…' : 'Hapus'}</Button></div>
+    <div className="set-modal__foot"><Button variant="outlined" onClick={close}>Batal</Button><Button disabled={busy} onClick={() => void remove()}>{busy ? 'Menghapus…' : 'Hapus'}</Button></div>
   </div></div>
 }

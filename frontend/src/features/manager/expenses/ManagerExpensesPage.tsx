@@ -20,6 +20,7 @@ function monthBounds(month: string) {
   const last = new Date(year, m, 0).getDate()
   return { year, month: m, from: `${month}-01`, to: `${month}-${String(last).padStart(2, '0')}`, label: monthFmt.format(new Date(year, m - 1, 1)), previous: monthFmt.format(new Date(year, m - 2, 1)) }
 }
+const shortDay = (value: string) => { const d = new Date(`${value.slice(0, 10)}T00:00:00`); return Number.isNaN(d.getTime()) ? value : new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(d) }
 const formatDay = (value: string) => { const d = new Date(`${value.slice(0, 10)}T00:00:00`); return Number.isNaN(d.getTime()) ? value : dayFmt.format(d) }
 
 export default function ManagerExpensesPage() {
@@ -69,11 +70,11 @@ export default function ManagerExpensesPage() {
 
       <div className="exp-overview">
         <div className="exp-total"><span>Total pengeluaran</span><strong>{money(summary?.total ?? 0)}</strong>
-          {change !== null && change !== undefined && <small className={change > 0 ? 'is-up' : 'is-down'}><Icon name={change > 0 ? 'trending-up' : 'trending-down'} size={14} aria-hidden="true" />{Math.abs(change)}% dari bulan {bounds.previous}</small>}
+          <small className={!change ? 'is-flat' : change > 0 ? 'is-up' : 'is-down'}>{change ? <Icon name={change > 0 ? 'trending-up' : 'trending-down'} size={14} aria-hidden="true" /> : <Icon name="minus" size={14} aria-hidden="true" />}<b>{Math.abs(change ?? 0)}%</b> dari bulan {bounds.previous}</small>
         </div>
         <div className="exp-breakdown"><h3>Rincian per kategori</h3>
-          {summary && summary.by_category.length > 0 ? <ul>{summary.by_category.map((c, i) => <li key={c.id}><span>{c.name}</span><div className="exp-bar"><i className={`exp-bar--${BAR_TONES[i % BAR_TONES.length]}`} style={{ width: `${(c.total / maxCategory) * 100}%` }} /></div><b>{money(c.total)}</b></li>)}</ul>
-            : <p className="exp-muted">Belum ada pengeluaran di periode ini.</p>}
+          {(() => { const rows = summary && summary.by_category.length > 0 ? summary.by_category : categories.filter((c) => c.is_active).slice(0, 8).map((c) => ({ id: c.id, name: c.name, total: 0 }))
+            return rows.length > 0 ? <ul>{rows.map((c, i) => <li key={c.id}><span>{c.name}</span><div className="exp-bar"><i className={`exp-bar--${BAR_TONES[i % BAR_TONES.length]}`} style={{ width: `${(c.total / maxCategory) * 100}%` }} /></div><b>{money(c.total)}</b></li>)}</ul> : <p className="exp-muted">Belum ada kategori pengeluaran.</p> })()}
         </div>
       </div>
 
@@ -81,7 +82,7 @@ export default function ManagerExpensesPage() {
         : list.error ? <div className="exp-state"><p role="alert">{list.error}</p><Button variant="text" onClick={() => setVersion((v) => v + 1)}>Coba lagi</Button></div>
           : <div className="exp-table-wrap"><table className="exp-table">
             <thead><tr><th>Tanggal Pengeluaran</th><th>Kategori</th><th>Deskripsi</th><th>Jumlah (Rupiah)</th><th>Dicatat oleh</th><th>Aksi</th></tr></thead>
-            <tbody>{list.rows.length === 0 ? <tr><td colSpan={6} className="exp-state">Belum ada transaksi.</td></tr> : list.rows.map((row) => <tr key={row.id}>
+            <tbody>{list.rows.length === 0 ? <tr><td colSpan={6} className="exp-empty"><h3>Belum ada pengeluaran</h3><p>{locked ? 'Tidak ada transaksi pada periode ini.' : 'Tambahkan transaksi untuk periode ini.'}</p>{!locked && <Button variant="outlined" leadingIcon="plus" onClick={() => setDialog({ kind: 'form', item: null })}>Tambah Pengeluaran</Button>}</td></tr> : list.rows.map((row) => <tr key={row.id}>
               <td>{formatDay(row.spent_on)}</td><td>{row.category?.name ?? '—'}</td><td>{row.description}</td><td>{money(row.amount)}</td><td>{row.recorder?.name ?? '—'}</td>
               <td className="exp-actions"><button type="button" onClick={() => setDialog({ kind: 'view', item: row })}>Lihat</button>
                 {!locked && <><button type="button" onClick={() => setDialog({ kind: 'form', item: row })}>Edit</button><button type="button" onClick={() => setDialog({ kind: 'delete', item: row })}>Hapus</button></>}</td>
@@ -98,8 +99,11 @@ export default function ManagerExpensesPage() {
 
     {dialog?.kind === 'form' && <ExpenseForm item={dialog.item} month={month} categories={categories} close={() => setDialog(null)} saved={reload} />}
     {dialog?.kind === 'view' && <div className="exp-overlay" role="presentation" onClick={() => setDialog(null)}><div className="exp-modal" role="dialog" aria-modal="true" aria-label="Detail pengeluaran" onClick={(e) => e.stopPropagation()}>
-      <div className="exp-modal__head"><h2>Detail Pengeluaran</h2><button type="button" aria-label="Tutup" onClick={() => setDialog(null)}><Icon name="close" size={20} /></button></div>
-      <dl className="exp-detail"><div><dt>Tanggal</dt><dd>{formatDay(dialog.item.spent_on)}</dd></div><div><dt>Kategori</dt><dd>{dialog.item.category?.name ?? '—'}</dd></div><div><dt>Deskripsi</dt><dd>{dialog.item.description}</dd></div><div><dt>Jumlah</dt><dd>{money(dialog.item.amount)}</dd></div><div><dt>Dicatat oleh</dt><dd>{dialog.item.recorder?.name ?? '—'}</dd></div></dl>
+      <div className="exp-modal__head"><h2>Detail Pengeluaran</h2><button type="button" aria-label="Tutup" onClick={() => setDialog(null)}><Icon name="close" size={22} /></button></div>
+      <span className="exp-chip">{bounds.label}</span>
+      <dl className="exp-detail"><div><dt>Tanggal Pengeluaran</dt><dd>{formatDay(dialog.item.spent_on)}</dd></div><div><dt>Kategori</dt><dd>{dialog.item.category?.name ?? '—'}</dd></div><div><dt>Deskripsi</dt><dd>{dialog.item.description}</dd></div><div><dt>Jumlah (Rupiah)</dt><dd className="exp-detail__amount">{money(dialog.item.amount).replace('Rp ', 'Rp')}</dd></div><div><dt>Dicatat oleh</dt><dd>{dialog.item.recorder?.name ?? '—'}</dd></div></dl>
+      {locked && <p className="exp-note"><Icon name="lock" size={18} aria-hidden="true" />Periode final. Transaksi tidak dapat diubah.</p>}
+      <div className="exp-modal__foot"><Button variant="outlined" onClick={() => setDialog(null)}>Tutup</Button></div>
     </div></div>}
     {dialog?.kind === 'delete' && <DeleteExpense item={dialog.item} close={() => setDialog(null)} deleted={reload} />}
   </section>
@@ -107,7 +111,7 @@ export default function ManagerExpensesPage() {
 
 function ExpenseForm({ item, month, categories, close, saved }: { item: Expense | null; month: string; categories: Category[]; close: () => void; saved: () => void }) {
   const options = categories.filter((c) => c.is_active || c.id === item?.expense_category_id)
-  const [categoryId, setCategoryId] = useState(String(item?.expense_category_id ?? options[0]?.id ?? ''))
+  const [categoryId, setCategoryId] = useState(item ? String(item.expense_category_id) : '')
   const [description, setDescription] = useState(item?.description ?? '')
   const [amount, setAmount] = useState(item ? String(item.amount) : '')
   const [date, setDate] = useState(item?.spent_on.slice(0, 10) ?? (month === currentMonth ? todayIso : `${month}-01`))
@@ -124,13 +128,13 @@ function ExpenseForm({ item, month, categories, close, saved }: { item: Expense 
   }
 
   return <div className="exp-overlay" role="presentation" onClick={close}><form className="exp-modal" role="dialog" aria-modal="true" aria-label={item ? 'Edit pengeluaran' : 'Tambah pengeluaran'} onClick={(e) => e.stopPropagation()} onSubmit={(e) => void submit(e)}>
-    <div className="exp-modal__head"><h2>{item ? 'Edit Pengeluaran' : 'Tambah Pengeluaran'}</h2><button type="button" aria-label="Tutup" onClick={close}><Icon name="close" size={20} /></button></div>
-    <label className="exp-label">Kategori<select required value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>{options.length === 0 && <option value="">Belum ada kategori aktif</option>}{options.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-    <label className="exp-label">Deskripsi<input required maxLength={255} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Contoh: Sewa studio — Desember" /></label>
-    <label className="exp-label">Jumlah (Rp)<input required type="number" min={1} step={1} value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
-    <label className="exp-label">Tanggal Pengeluaran<input required type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
+    <div className="exp-modal__head"><h2>{item ? 'Edit Pengeluaran' : 'Tambah Pengeluaran'}</h2><button type="button" aria-label="Tutup" onClick={close}><Icon name="close" size={22} /></button></div>
+    <label className="exp-label">Tanggal Pengeluaran<span className="exp-input-icon"><Icon name="calendar" size={20} aria-hidden="true" /><input required type="date" value={date} onChange={(e) => setDate(e.target.value)} /></span></label>
+    <label className="exp-label">Kategori<select required value={categoryId} onChange={(e) => setCategoryId(e.target.value)}><option value="" disabled>{options.length === 0 ? 'Belum ada kategori aktif' : 'Pilih kategori'}</option>{options.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+    <label className="exp-label">Deskripsi<textarea required maxLength={255} rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Tulis deskripsi" /></label>
+    <label className="exp-label">Jumlah (Rupiah)<span className="exp-input-icon exp-input-icon--rp"><em>Rp</em><input required inputMode="numeric" value={amount ? new Intl.NumberFormat('id-ID').format(Number(amount)) : ''} placeholder="0" onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 12))} /></span></label>
     {error && <p className="exp-error" role="alert">{error}</p>}
-    <div className="exp-modal__foot"><Button type="button" variant="text" onClick={close}>Batal</Button><Button type="submit" disabled={busy || !categoryId}>{busy ? 'Menyimpan…' : 'Simpan'}</Button></div>
+    <div className="exp-modal__foot"><Button type="button" variant="outlined" onClick={close}>Batal</Button><Button type="submit" disabled={busy || !categoryId || !Number(amount)}>{busy ? 'Menyimpan…' : item ? 'Simpan Perubahan' : 'Tambah Pengeluaran'}</Button></div>
   </form></div>
 }
 
@@ -142,10 +146,11 @@ function DeleteExpense({ item, close, deleted }: { item: Expense; close: () => v
     try { await managerRequest(`expenses/${item.id}`, 'DELETE'); deleted() } catch (failure) { setError(failure instanceof Error ? failure.message : 'Gagal menghapus.') } finally { setBusy(false) }
   }
   return <div className="exp-overlay" role="presentation" onClick={close}><div className="exp-modal" role="alertdialog" aria-modal="true" aria-label="Hapus pengeluaran" onClick={(e) => e.stopPropagation()}>
-    <div className="exp-modal__head"><h2>Hapus Pengeluaran?</h2></div>
-    <p>“{item.description}” sebesar {money(item.amount)} akan dihapus permanen.</p>
+    <div className="exp-modal__head"><h2>Hapus Pengeluaran?</h2><button type="button" aria-label="Tutup" onClick={close}><Icon name="close" size={22} /></button></div>
+    <p className="exp-muted">Transaksi yang dihapus tidak dapat dipulihkan.</p>
+    <div className="exp-delete-card"><strong>{item.description}</strong><small>{shortDay(item.spent_on)} · {item.category?.name ?? '—'}</small><b>{money(item.amount).replace('Rp ', 'Rp')}</b></div>
     {error && <p className="exp-error" role="alert">{error}</p>}
-    <div className="exp-modal__foot"><Button variant="text" onClick={close}>Batal</Button><Button disabled={busy} onClick={() => void remove()}>{busy ? 'Menghapus…' : 'Hapus'}</Button></div>
+    <div className="exp-modal__foot"><Button variant="outlined" onClick={close}>Batal</Button><button type="button" className="exp-danger" disabled={busy} onClick={() => void remove()}>{busy ? 'Menghapus…' : 'Hapus Pengeluaran'}</button></div>
   </div></div>
 }
 

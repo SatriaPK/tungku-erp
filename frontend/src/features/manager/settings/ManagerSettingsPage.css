@@ -36,3 +36,64 @@
 .set-modal__foot { display: flex; justify-content: flex-end; gap: 10px; }
 .set-label { display: flex; flex-direction: column; gap: 6px; color: var(--ts-on-surface-variant); font-size: 12px; }
 .set-label input { min-height: 40px; border: 1px solid var(--ts-outline-variant); border-radius: 4px; padding: 0 10px; color: var(--ts-on-surface); font: inherit; font-size: 14px; }
+.set-tabs button { min-width: 136px; }
+.set-modal__head button { color: #c0392b; }
+.set-ok { color: #006d3b; font-size: 12px; }
+.set-muted { margin: 0; color: var(--ts-on-surface-variant); font-size: 13px; }
+.set-save { display: flex; align-items: center; justify-content: flex-end; gap: 14px; border-top: 1px solid var(--ts-outline-variant); padding: 16px 20px; }
+.set-save .set-error { padding: 0; }
+.set-profile { display: grid; grid-template-columns: 340px 1fr; padding: 24px 24px 24px 0; }
+.set-profile__who { display: flex; flex-direction: column; align-items: center; gap: 6px; border-right: 1px solid var(--ts-outline-variant); padding-top: 20px; }
+.set-profile__who img, .set-profile__initials { width: 144px; height: 144px; margin-bottom: 14px; border-radius: 50%; object-fit: cover; }
+.set-profile__initials { display: grid; place-items: center; background: #ffdad6; color: #c0392b; font-size: 44px; }
+.set-profile__who strong { font-size: 16px; font-weight: 500; }
+.set-profile__who small { color: var(--ts-on-surface-variant); font-size: 13px; }
+.set-profile__fields { display: flex; flex-direction: column; gap: 20px; padding-left: 28px; }
+.set-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.set-label { display: flex; flex-direction: column; gap: 8px; color: var(--ts-on-surface); font-size: 14px; }
+.set-label small { color: var(--ts-on-surface-variant); font-size: 13px; }
+.set-label input, .set-select, .set-suffix, .set-password { min-height: 48px; border: 1px solid #857371; border-radius: 4px; background: var(--ts-surface); color: var(--ts-on-surface); font: inherit; font-size: 16px; }
+.set-label input { padding: 0 12px; }
+.set-label--narrow { max-width: 320px; }
+.set-password-row { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--ts-outline-variant); padding-top: 20px; }
+.set-password-row strong { font-size: 16px; font-weight: 500; }
+.set-password { display: flex; align-items: center; padding-right: 8px; }
+.set-password input { flex: 1; min-height: 46px; border: 0 !important; outline: 0; }
+.set-password button { border: 0; background: none; color: #c0392b; cursor: pointer; }
+.set-modal--md { width: min(560px, 100%); }
+.set-modal--sm { width: min(320px, 100%); gap: 10px; }
+.set-modal__head--rule { border-bottom: 1px solid var(--ts-outline-variant); padding-bottom: 16px; }
+.set-modal__foot--rule { border-top: 1px solid var(--ts-outline-variant); padding-top: 20px; }
+.set-modal__title-sm { margin: 0 0 6px; font-size: 18px; font-weight: 500; }
+.set-options { display: flex; flex-direction: column; gap: 8px; }
+.set-options button { min-height: 42px; border: 1px solid var(--ts-outline-variant); border-radius: 6px; padding: 0 10px; background: #fbf7f6; color: var(--ts-on-surface); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.set-options button.is-active { border-color: var(--ts-primary); background: #ffdad6; }
+.set-text-btn { align-self: flex-start; border: 0; padding: 8px 10px; background: none; color: #c0392b; font: inherit; cursor: pointer; }
+.set-studio-grid { display: grid; grid-template-columns: 1.65fr 1fr; }
+.set-rules { border-left: 1px solid var(--ts-outline-variant); }
+.set-rules__body { display: flex; flex-direction: column; gap: 20px; padding: 24px; }
+.set-select { display: flex; align-items: center; justify-content: space-between; padding: 0 12px; text-align: left; cursor: pointer; }
+.set-select svg { color: #c0392b; }
+.set-suffix { display: flex; align-items: center; padding-right: 12px; }
+.set-suffix input { flex: 1; min-height: 46px; border: 0 !important; outline: 0; }
+.set-suffix em { color: var(--ts-on-surface-variant); font-size: 13px; font-style: normal; }
+.set-hours td { height: 73px; }
+.set-hours th, .set-hours td { padding: 0 24px; }
+.set-time { display: inline-flex; width: 156px; min-height: 48px; align-items: center; border: 1px solid #857371; border-radius: 4px; padding: 0 12px; font: inherit; font-size: 16px; accent-color: #c0392b; }
+.set-time--off { border-color: var(--ts-outline-variant); background: #f4ebe9; color: var(--ts-on-surface-variant); }
+.set-prices th, .set-prices td { padding: 0 24px; }
+.set-prices td { height: 77px; }
+.set-prices th:nth-child(2), .set-prices td:nth-child(2) { width: 280px; }
+.set-prices th:nth-child(3), .set-prices td:nth-child(3) { width: 240px; }
+.set-service { display: inline-flex; align-items: center; gap: 12px; font-size: 16px; }
+.set-service__icon { display: inline-grid; width: 44px; height: 44px; place-items: center; border-radius: 4px; }
+.set-service__icon--red { background: #ffdad6; color: #c0392b; }
+.set-service__icon--green { background: #b8f0c9; color: #006d3b; }
+.set-service__icon--orange { background: #ffdcbe; color: #8a5a00; }
+.set-service__icon--neutral { background: #ece0de; color: #3b2b29; }
+.set-money { display: flex; overflow: hidden; width: 280px; min-height: 48px; align-items: stretch; border: 1px solid #857371; border-radius: 4px; }
+.set-money em { display: grid; place-items: center; padding: 0 14px; background: #fbf7f6; color: var(--ts-on-surface-variant); font-size: 14px; font-style: normal; }
+.set-money input { flex: 1; min-width: 0; border: 0; padding: 0 12px; font: inherit; font-size: 16px; outline: 0; }
+@media (max-width: 1100px) { .set-studio-grid, .set-profile { grid-template-columns: 1fr; } .set-rules { border-left: 0; border-top: 1px solid var(--ts-outline-variant); } .set-profile__who { border-right: 0; padding-bottom: 20px; } .set-profile { padding: 24px; } .set-profile__fields { padding-left: 0; } }
+@media (max-width: 720px) { .set-grid-2 { grid-template-columns: 1fr; } .set-tabs { overflow-x: auto; } }
+.set-modal > * { flex-shrink: 0; }
