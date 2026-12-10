@@ -234,3 +234,6 @@
 .client-package-details dt { font-weight: 600; }
 .client-package-details dd { margin: 0; }
 .client-package-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.client-recommendation-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.client-recommendation-profile { border-radius: 6px; padding: 10px 12px; background: #fff4d6; color: #3b2b29; }
