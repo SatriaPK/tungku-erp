@@ -6,7 +6,7 @@ import { getApiErrorMessage, getCurrentUser, login, register, type UserRole } fr
 import tungkuLogo from '../../assets/tungku-primary.svg'
 import './LoginScreen.css'
 
-function AuthLayout({ children, variant = 'client' }: { children: ReactNode; variant?: 'client' | 'staff' }) {
+function AuthLayout({ children, variant = 'client', photo = 'login' }: { children: ReactNode; variant?: 'client' | 'staff'; photo?: 'login' | 'register' }) {
   if (variant === 'staff') {
     return (
       <main className="staff-login-screen">
@@ -24,14 +24,13 @@ function AuthLayout({ children, variant = 'client' }: { children: ReactNode; var
   return (
     <main className="login-screen">
       <section aria-label="Tungku Studio" className="login-layout">
-        <aside aria-label="Tungku Studio" className="login-story">
+        <aside aria-label="Tungku Studio" className={`login-story login-story--${photo}`}>
           <Link aria-label="Tungku Studio, halaman masuk" className="login-story__brand" to="/login">
             <img alt="Tungku Studio" className="login-story__logo" src={tungkuLogo} />
           </Link>
         </aside>
         <section className="login-panel">
           <div className="login-panel__content">{children}</div>
-          <footer className="login-panel__footer">© Tungku Recording Studio 2026</footer>
         </section>
       </section>
     </main>
@@ -107,14 +106,14 @@ function LoginForm({ entry }: { entry: 'client' | 'staff' }) {
 
       <form className="login-form" id="login-form" onSubmit={handleSubmit}>
         <div className="login-form__fields">
-          <Input autoComplete="username" className="login-form__input" error={fieldErrors.email} label="Email" name="email" placeholder="nama@email.com" required type="email" />
+          <Input autoComplete="username" className="login-form__input" error={fieldErrors.email} label="Email" name="email" placeholder="Nama@email.com" required type="email" />
           <Input
             autoComplete="current-password"
             className="login-form__input"
             error={fieldErrors.password}
             label="Password"
             name="password"
-            placeholder="Masukkan password"
+            placeholder="Masukan Password"
             required
             trailingAction={(
               <button
@@ -132,19 +131,19 @@ function LoginForm({ entry }: { entry: 'client' | 'staff' }) {
         </div>
         {feedback && <AuthFeedback message={feedback} />}
       </form>
-      {entry === 'client' && <div className="login-form__options"><Link className="auth-link" to="/forgot-password">Lupa password?</Link></div>}
       <div className="login-panel__actions">
         <Button className="login-form__submit" disabled={isSubmitting} form="login-form" type="submit">
-          {isSubmitting ? 'Memproses…' : 'Masuk'}
+          {isSubmitting ? 'Memproses…' : 'Login'}
         </Button>
       </div>
-      {entry === 'client' && <p className="login-panel__note">Belum jadi Kawan Bara? <Link className="auth-link" to="/register">Buat Akun</Link></p>}
+      {entry === 'client' && <p className="login-panel__note">Gada Akun Bro? <Link className="auth-link" to="/register">Buat Akun</Link></p>}
     </>
   )
 }
 
 function RegisterForm() {
   const navigate = useNavigate()
+  const [passwordVisible, setPasswordVisible] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -163,8 +162,8 @@ function RegisterForm() {
         email: String(form.get('email')),
         phone: String(form.get('phone')),
         password: String(form.get('password')),
-        password_confirmation: String(form.get('password_confirmation')),
-        crm_consent: form.get('crm_consent') === 'on',
+        password_confirmation: String(form.get('password')),
+        crm_consent: false,
       })
       await new Promise<void>((resolve) => window.setTimeout(resolve, Math.max(0, 700 - (performance.now() - startedAt))))
       navigate('/login', { state: { registered: true } })
@@ -183,24 +182,34 @@ function RegisterForm() {
     <>
       {isSubmitting && <LoadingScreen label="Menyiapkan akun" />}
       <header className="login-panel__intro">
-        <h1>Daftar akun</h1>
+        <h1>Register</h1>
       </header>
-      <form className="login-form login-form--register" onSubmit={handleSubmit}>
-        <Input autoComplete="name" error={fieldErrors.name} label="Nama lengkap" name="name" placeholder="Nama lengkapmu" required />
-        <Input autoComplete="email" error={fieldErrors.email} label="Email" name="email" placeholder="nama@email.com" required type="email" />
-        <Input autoComplete="tel" error={fieldErrors.phone} label="Nomor telepon" name="phone" placeholder="08xxxxxxxxxx" required type="tel" />
-        <Input autoComplete="new-password" error={fieldErrors.password} label="Password" minLength={8} name="password" placeholder="Minimal 8 karakter" required type="password" />
-        <Input autoComplete="new-password" error={fieldErrors.password_confirmation} label="Ulangi password" minLength={8} name="password_confirmation" placeholder="Masukkan kembali password" required type="password" />
-        <label className="auth-consent">
-          <input name="crm_consent" type="checkbox" />
-          <span>Ya, saya bersedia menerima kabar dan promosi Tungku melalui email. (Opsional)</span>
-        </label>
-        <Button className="login-form__submit" disabled={isSubmitting} type="submit">
-          {isSubmitting ? 'Memproses…' : 'Buat Akun'}
-        </Button>
+      <form className="login-form login-form--register" id="register-form" onSubmit={handleSubmit}>
+        <Input autoComplete="name" className="login-form__input" error={fieldErrors.name} label="Nama" name="name" placeholder="Nama lengkap" required />
+        <Input autoComplete="email" className="login-form__input" error={fieldErrors.email} label="Email" name="email" placeholder="Nama@email.com" required type="email" />
+        <Input autoComplete="tel" className="login-form__input" error={fieldErrors.phone} label="No. WhatsApp" name="phone" placeholder="08xxxxxxxxxx" required type="tel" />
+        <Input
+          autoComplete="new-password"
+          className="login-form__input"
+          error={fieldErrors.password}
+          label="Password"
+          minLength={8}
+          name="password"
+          placeholder="Masukan Password"
+          required
+          trailingAction={(
+            <button aria-label={passwordVisible ? 'Sembunyikan password' : 'Tampilkan password'} aria-pressed={passwordVisible} className="login-form__password-toggle" onClick={() => setPasswordVisible(!passwordVisible)} type="button">
+              <Icon name={passwordVisible ? 'eye-off' : 'eye'} size={20} />
+            </button>
+          )}
+          type={passwordVisible ? 'text' : 'password'}
+        />
       </form>
       {feedback && <AuthFeedback message={feedback} />}
-      <p className="login-panel__note">Sudah menjadi Kawan Bara? <Link className="auth-link" to="/login">Masuk</Link></p>
+      <p className="login-panel__note login-panel__note--above">Sudah ada Akun Bro? <Link className="auth-link" to="/login">Login</Link></p>
+      <Button className="login-form__submit" disabled={isSubmitting} form="register-form" type="submit">
+        {isSubmitting ? 'Memproses…' : 'Daftar'}
+      </Button>
     </>
   )
 }
@@ -222,7 +231,7 @@ export default function AuthScreen() {
     <Routes>
       <Route element={<AuthLayout><LoginForm entry="client" /></AuthLayout>} path="/login" />
       <Route element={<AuthLayout variant="staff"><LoginForm entry="staff" /></AuthLayout>} path="/staff/login" />
-      <Route element={<AuthLayout><RegisterForm /></AuthLayout>} path="/register" />
+      <Route element={<AuthLayout photo="register"><RegisterForm /></AuthLayout>} path="/register" />
       <Route element={<AuthLayout><ForgotPassword /></AuthLayout>} path="/forgot-password" />
       <Route element={<Navigate replace to="/login" />} path="*" />
     </Routes>

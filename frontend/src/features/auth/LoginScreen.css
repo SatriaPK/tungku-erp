@@ -73,7 +73,7 @@
   margin-inline: auto;
   min-height: 100vh;
   min-height: 100svh;
-  grid-template-columns: minmax(0, 1fr) minmax(400px, 35%);
+  grid-template-columns: minmax(0, 62fr) minmax(400px, 38fr);
 }
 
 .login-story {
@@ -82,7 +82,7 @@
   min-width: 0;
   padding: clamp(28px, 5vw, 64px);
   background-color: var(--ts-secondary);
-  background-image: linear-gradient(rgb(22 18 17 / 48%), rgb(22 18 17 / 48%)), url('../../assets/login_background.jpg');
+  background-image: url('../../assets/login_figma.jpg');
   background-position: center;
   background-size: cover;
 }
@@ -394,3 +394,17 @@
     padding-top: var(--ts-space-6);
   }
 }
+
+/* Figma: Login / Register Client */
+.login-story--register { background-image: url('../../assets/register_figma.jpg'); }
+.login-panel h1 { font-size: 32px; font-weight: 400; line-height: 1.25; }
+.login-form { gap: 20px; margin-top: 16px; }
+.login-form__fields { gap: 20px; }
+.login-form .ts-input-field__label { font-size: 12px; font-weight: 400; }
+.login-form .ts-input { min-height: 44px; border-color: #8a8a8a; border-radius: 4px; }
+.login-form__password-toggle { color: var(--ts-primary); }
+.login-panel__actions { margin-top: 24px; }
+.login-form__submit { min-height: 40px; border-radius: 4px; font-size: 13px; font-weight: 500; }
+.login-panel__note, .login-panel__content > .login-panel__note { margin-top: 14px; font-size: 10px; text-align: left; color: var(--ts-on-surface); }
+.login-panel__note .auth-link { margin-left: 2px; font-size: 10px; font-weight: 400; }
+.login-panel__content > .login-panel__note--above { margin: 8px 0 12px; }
