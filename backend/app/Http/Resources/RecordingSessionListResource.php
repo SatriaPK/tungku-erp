@@ -38,6 +38,8 @@ class RecordingSessionListResource extends JsonResource
 
                 return $client->name;
             }),
+            'project_name' => $this->whenLoaded('project', fn () => $this->project?->name),
+            'package_name' => $this->whenLoaded('package', fn () => $this->package?->name),
             'start_at' => $this->start_at->copy()->setTimezone(config('app.timezone'))->toIso8601String(),
             'end_at' => $this->end_at->copy()->setTimezone(config('app.timezone'))->toIso8601String(),
             'status' => $this->status->value,

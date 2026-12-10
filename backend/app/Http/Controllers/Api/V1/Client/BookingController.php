@@ -28,7 +28,7 @@ class BookingController extends Controller
     public function index(): AnonymousResourceCollection
     {
         $sessions = RecordingSession::where('client_id', request()->user()->id)
-            ->with(['room', 'client'])
+            ->with(['room', 'client', 'project', 'package'])
             ->latest('start_at')
             ->paginate(15);
 

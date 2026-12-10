@@ -8,9 +8,8 @@ import { ClientWorkspace } from './ClientWorkspace'
 import {
   estimatePrice, getPackages, getPrices, getQuotation, getQuotations, offerDate, respondToQuotation, rupiah, submitQuotation,
   type BasePrice, type ClientPackage, type Offer, type Quotation, type Specifications,
-  type Stage,
 } from './client-api'
-import PackageRecommendations from './PackageRecommendations'
+import { PackageBrowser } from './PackageBrowser'
 import './client-portal.css'
 
 const initialSpec: Specifications = {
@@ -110,9 +109,6 @@ function ClientPackages({ user, onUserChange }: { user: AuthUser; onUserChange: 
   const [editingProfile, setEditingProfile] = useState(false)
   const [updatesOpen, setUpdatesOpen] = useState(false)
   const [search, setSearch] = useState('')
-  const [showAllPackages, setShowAllPackages] = useState(false)
-  const [stageFilter, setStageFilter] = useState<Stage[]>([])
-  const [priceRange, setPriceRange] = useState<[number, number] | null>(null)
   const [selectedPackage, setSelectedPackage] = useState<ClientPackage | null>(null)
   const historyRequest = useRef(0)
   const composer = useRef<HTMLElement>(null)
@@ -183,14 +179,6 @@ function ClientPackages({ user, onUserChange }: { user: AuthUser; onUserChange: 
   const total = manual ? Number(manualPrice) : estimated
   const ratesReady = stages.every((stage) => prices.some((rate) => rate.stage === stage.key))
   const valid = count > 0 && Number.isSafeInteger(total) && total > 0 && ratesReady
-  const priceBounds = packages.length ? [Math.min(...packages.map((item) => Number(item.price))), Math.max(...packages.map((item) => Number(item.price)))] as const : [0, 0] as const
-  const minPrice = priceRange?.[0] ?? priceBounds[0]
-  const maxPrice = priceRange?.[1] ?? priceBounds[1]
-  const filtering = stageFilter.length > 0 || priceRange !== null
-  const filteredPackages = packages.filter((item) => `${item.name} ${item.description ?? ''}`.toLocaleLowerCase('id').includes(search.toLocaleLowerCase('id'))
-    && stageFilter.every((stage) => item[`include_${stage}`])
-    && Number(item.price) >= minPrice && Number(item.price) <= maxPrice)
-  const visiblePackages = showAllPackages || search || filtering ? filteredPackages : filteredPackages.slice(0, 3)
   const pending = quotations.filter((item) => item.status === 'awaiting_client')
   const initials = user.name.split(' ').slice(0, 2).map((part) => part[0]).join('').toUpperCase()
 
@@ -273,23 +261,11 @@ function ClientPackages({ user, onUserChange }: { user: AuthUser; onUserChange: 
       {notice && <Notice success>{notice}</Notice>}
       {actionError && !confirming && !responseAction && <Notice>{actionError}</Notice>}
       {error ? <div className="client-load-state"><Notice>{error}</Notice><Button onClick={retry}>Coba lagi</Button></div> : loading ? <p className="client-load-state" role="status">Memuat paket dan penawaran…</p> : <>
-        <section aria-labelledby="packages-heading"><div className="client-section-heading"><div><h2 id="packages-heading">Paket Siap Pakai</h2><p>Pilih paket yang sudah jadi sebagai awal penawaran proyek Anda.</p></div><Badge tone="primary" className="client-section-badge">Siap Pakai</Badge></div>
-          {packages.length > 0 && <div className="client-package-filter" role="group" aria-label="Filter paket">
-            <div className="client-package-filter__stages"><span>Tahap</span>{stages.map((stage) => <button type="button" key={stage.key} aria-pressed={stageFilter.includes(stage.key)} className={stageFilter.includes(stage.key) ? 'is-selected' : ''} onClick={() => setStageFilter((current) => current.includes(stage.key) ? current.filter((key) => key !== stage.key) : [...current, stage.key])}>{stage.name}</button>)}</div>
-            {priceBounds[1] > priceBounds[0] && <div className="client-package-filter__price"><span>Harga {rupiah(minPrice)} – {rupiah(maxPrice)}</span>
-              <div className="client-range"><input type="range" aria-label="Harga minimum" min={priceBounds[0]} max={priceBounds[1]} step={50000} value={minPrice} onChange={(event) => setPriceRange([Math.min(Number(event.target.value), maxPrice), maxPrice])} />
-                <input type="range" aria-label="Harga maksimum" min={priceBounds[0]} max={priceBounds[1]} step={50000} value={maxPrice} onChange={(event) => setPriceRange([minPrice, Math.max(Number(event.target.value), minPrice)])} /></div></div>}
-            {filtering && <Button variant="text" onClick={() => { setStageFilter([]); setPriceRange(null) }}>Reset filter</Button>}
-          </div>}
-          {visiblePackages.length > 0 ? <div className="client-packages">{visiblePackages.map((item) => <PackageCard key={item.id} name={item.name} description={item.description ?? ''} price={rupiah(item.price)} recordingHours={item.recording_hours} songCount={item.track_count}
-            className="client-package" phases={stages.filter((stage) => item[`include_${stage.key}`]).map((stage) => stage.name)}
-            phaseIcons={Object.fromEntries(stages.map((stage) => [stage.name, <img key={stage.key} src={stage.icon} alt="" />]))} menuIcon={<img src={assets.more} alt="" />}
-            separator={<img src={assets.separator} alt="" />}
-            onSelect={() => setSelectedPackage(item)} onMenuClick={() => setSelectedPackage(item)} />)}</div> : <p className="client-empty">{search || filtering ? 'Tidak ada paket yang cocok dengan pencarian atau filtermu.' : 'Belum ada paket yang tersedia. Kamu tetap bisa membuat penawaran kustom.'}</p>}
-          {!search && !filtering && packages.length > 3 && <Button className="client-show-packages" variant="text" onClick={() => setShowAllPackages(!showAllPackages)}>{showAllPackages ? 'Tampilkan Lebih Sedikit' : `Lihat Semua ${packages.length} Paket`}</Button>}
-        </section>
-
-        <PackageRecommendations onDetails={setSelectedPackage} />
+        <PackageBrowser packages={packages} headerSearch={search} onClearHeaderSearch={() => setSearch('')} renderCard={(item) => <PackageCard key={item.id} name={item.name} description={item.description ?? ''} price={rupiah(item.price)} recordingHours={item.recording_hours} songCount={item.track_count}
+          className="client-package" phases={stages.filter((stage) => item[`include_${stage.key}`]).map((stage) => stage.name)}
+          phaseIcons={Object.fromEntries(stages.map((stage) => [stage.name, <img key={stage.key} src={stage.icon} alt="" />]))} menuIcon={<img src={assets.more} alt="" />}
+          separator={<img src={assets.separator} alt="" />}
+          onSelect={() => setSelectedPackage(item)} onMenuClick={() => setSelectedPackage(item)} />} />
 
         <section ref={composer} className="client-custom-section" aria-labelledby="custom-heading"><div className="client-section-heading"><div><h2 id="custom-heading">Penawaran Kustom</h2><p>Buat penawaran sesuai kebutuhan proyek Anda. Tim akan meninjau harga, mengirimkan penawaran, dan melanjutkan ke checkout jika disetujui.</p></div><Badge tone="primary" className="client-section-badge">Kustom</Badge></div>
           <div className="client-custom-card">

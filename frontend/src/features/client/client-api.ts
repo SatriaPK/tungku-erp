@@ -32,7 +32,7 @@ export interface Quotation {
 export interface Collection<T> { data: T[]; meta?: { current_page: number; last_page: number; total: number } }
 export interface QuoteDraft extends Specifications { name: string; offer_price: number; notes?: string }
 export interface ClientRoom { id: number; name: string; is_active: boolean }
-export interface ClientBooking { id: number; room_id: number; room_name: string; start_at: string; end_at: string; status: string; status_label: string }
+export interface ClientBooking { id: number; room_id: number; room_name: string; project_name?: string | null; package_name?: string | null; start_at: string; end_at: string; status: string; status_label: string }
 export interface ClientProject { id: number; code: string; name: string; status: string; status_label: string; price: number; package_name: string | null; stages: { stage: Stage; status: string }[]; completed_at: string | null; created_at: string }
 export interface ClientInvoice { subtotal?: number; discount_amount?: number; coupon?: { code: string; discount: number } | null; id: number; invoice_number: string; status: string; status_label: string; total: number; issue_date: string | null; due_date: string | null; is_overdue: boolean; project: { id: number; name: string } | null }
 export interface ClientPayment { id: number; status: string; status_label: string; amount: number; payment_url: string | null; provider_label: string; type_label: string }
