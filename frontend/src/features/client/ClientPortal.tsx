@@ -178,12 +178,6 @@ function ClientPackages({ user, onUserChange }: { user: AuthUser; onUserChange: 
   function retry() { setLoading(true); setError(''); setVersion((value) => value + 1) }
   function scrollToComposer() { composer.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
   function resetDraft() { setSpec(initialSpec); setName(''); setManual(true); setManualPrice('1250000'); setNotice(''); setActionError('') }
-  function choosePackage(item: ClientPackage) {
-    setSpec({ track_count: item.track_count, recording_hours: item.recording_hours, include_recording: item.include_recording, include_editing: item.include_editing, include_mixing: item.include_mixing, include_mastering: item.include_mastering })
-    setManual(true); setManualPrice(String(item.price)); setName(item.name)
-    setNotice(`Spesifikasi ${item.name} sudah dipilih. Periksa ringkasan sebelum mengirim penawaran.`)
-    setActionError(''); scrollToComposer()
-  }
   const count = stages.filter((stage) => spec[`include_${stage.key}`]).length
   const estimated = estimatePrice(spec, prices)
   const total = manual ? Number(manualPrice) : estimated
@@ -329,7 +323,21 @@ function ClientPackages({ user, onUserChange }: { user: AuthUser; onUserChange: 
     <footer className="client-footer">© {new Date().getFullYear()} Studio Recording Tungku. All Rights Reserved</footer>
 
     {editingProfile && <ProfileDialog user={user} onClose={() => setEditingProfile(false)} onSaved={(saved) => { onUserChange(saved); setEditingProfile(false) }} />}
-    {selectedPackage && <Modal title={selectedPackage.name} onClose={() => setSelectedPackage(null)}><p className="client-package-description">{selectedPackage.description || 'Deskripsi tambahan belum disediakan studio.'}</p><dl className="client-package-details"><dt>Harga paket</dt><dd>{rupiah(selectedPackage.price)}</dd><dt>Jumlah lagu</dt><dd>{selectedPackage.track_count} lagu</dd><dt>Durasi rekaman</dt><dd>{selectedPackage.include_recording ? `${selectedPackage.recording_hours} jam total untuk paket ini` : 'Tidak termasuk rekaman studio'}</dd><dt>Layanan termasuk</dt><dd>{stages.filter((stage) => selectedPackage[`include_${stage.key}`]).map((stage) => stage.name).join(', ')}</dd><dt>Layanan tidak termasuk</dt><dd>{stages.filter((stage) => !selectedPackage[`include_${stage.key}`]).map((stage) => stage.name).join(', ') || 'Semua tahap produksi termasuk'}</dd></dl><p>Fasilitas khusus, jumlah revisi, format hasil, dan waktu penyelesaian mengikuti deskripsi paket. Jika belum tercantum, konfirmasikan lewat penawaran sebelum booking. Jam rekaman bukan estimasi total waktu produksi.</p><div className="client-modal-actions"><Button variant="outlined" onClick={() => { choosePackage(selectedPackage); setSelectedPackage(null) }}>Sesuaikan Penawaran</Button><Button onClick={() => { navigate(`/client/booking?package=${selectedPackage.id}`); setSelectedPackage(null) }}>Booking Paket</Button></div></Modal>}
+    {selectedPackage && <Modal title={selectedPackage.name} onClose={() => setSelectedPackage(null)}><div className="pkg-modal">
+      <p className="client-package-description">{selectedPackage.description || 'Deskripsi tambahan belum disediakan studio.'}</p>
+      <p className="pkg-modal__label">Layanan:</p>
+      <div className="pkg-modal__chips">{stages.filter((stage) => selectedPackage[`include_${stage.key}`]).map((stage) => <Badge key={stage.key} tone={stage.key} icon={({ recording: 'microphone', editing: 'scissors', mixing: 'sliders', mastering: 'activity' } as const)[stage.key]}>{stage.name}</Badge>)}</div>
+      <div className="pkg-modal__box">
+        {stages.filter((stage) => selectedPackage[`include_${stage.key}`]).map((stage) => {
+          const rate = Number(prices.find((item) => item.stage === stage.key)?.price ?? 0)
+          const qty = stage.key === 'recording' ? selectedPackage.recording_hours : selectedPackage.track_count
+          return <div key={stage.key} className="pkg-modal__row"><div><strong>{stage.name}</strong><small>{qty} {stage.unit} x {rupiah(rate)}</small></div><span>{rupiah(qty * rate)}</span></div>
+        })}
+        <div className="pkg-modal__total"><strong>Harga Paket</strong><span>{rupiah(selectedPackage.price)}</span></div>
+      </div>
+      <div className="pkg-modal__warn" role="note"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 7v6M12 16.5v.5" strokeLinecap="round" /></svg><p>Jam rekaman adalah durasi sesi di studio, bukan total waktu produksi. Jadwal ditahan sementara dan dikonfirmasi setelah pembayaran pre-order.</p></div>
+      <div className="pkg-modal__actions"><Button variant="text" onClick={() => setSelectedPackage(null)}>Batal</Button><Button onClick={() => { navigate(`/client/booking?package=${selectedPackage.id}`); setSelectedPackage(null) }}>Booking Paket</Button></div>
+    </div></Modal>}
     {confirming && <Modal title="Kirim Penawaran" onClose={() => { if (!busy) setConfirming(false) }}><form onSubmit={sendQuote}><p>Beri nama proyek agar studio mudah mengenali penawaranmu.</p><Input label="Nama Proyek" placeholder="Contoh: Single Pertama" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required autoFocus /><p className="client-modal-total">Harga tawaran <strong>{rupiah(total)}</strong></p>{actionError && <Notice>{actionError}</Notice>}<div className="client-modal-actions"><Button variant="text" disabled={busy} onClick={() => setConfirming(false)}>Kembali</Button><Button type="submit" disabled={busy || !name.trim()}>{busy ? 'Mengirim…' : 'Kirim ke Studio'}</Button></div></form></Modal>}
     {responseAction && quote && <Modal title={responseAction === 'counter' ? 'Tawar Harga Kembali' : responseAction === 'accept' ? 'Terima Penawaran Studio' : 'Tolak Penawaran Studio'} onClose={() => { if (!busy) setResponseAction(null) }}><form onSubmit={sendResponse}><p>{quote.name}</p>{responseAction === 'counter' ? <Input label="Harga Tawaran (Rp)" value={counterPrice} type="number" min={1} step={1} required autoFocus onChange={(event) => setCounterPrice(event.target.value)} /> : <p>{responseAction === 'accept' ? 'Harga dari studio akan menjadi harga yang disepakati.' : 'Penawaran ini akan ditutup setelah ditolak.'}</p>}{actionError && <Notice>{actionError}</Notice>}<div className="client-modal-actions"><Button variant="text" disabled={busy} onClick={() => setResponseAction(null)}>Batal</Button><Button type="submit" disabled={busy}>{busy ? 'Mengirim…' : 'Konfirmasi'}</Button></div></form></Modal>}
   </div>

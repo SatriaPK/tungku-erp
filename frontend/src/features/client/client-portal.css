@@ -252,3 +252,23 @@
 .client-range input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--ts-primary); cursor: pointer; }
 .client-recommendation-subhead { margin: 20px 0 10px; font-size: 16px; font-weight: 600; }
 .client-recommendation-note { margin-top: 14px; color: var(--ts-on-surface-variant); font-size: 12px; }
+
+/* Figma: Package Client Modal */
+.client-modal:has(.pkg-modal) { width: min(560px, calc(100vw - 32px)); }
+.client-modal:has(.pkg-modal) h2 { font-size: 26px; font-weight: 400; }
+.pkg-modal { display: flex; flex-direction: column; gap: 14px; }
+.pkg-modal .client-package-description { margin: 0; color: #555; font-size: 14px; line-height: 1.45; }
+.pkg-modal__label { margin: 0; color: #444; font-size: 13px; }
+.pkg-modal__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pkg-modal__box { border: 1px solid #8f8584; border-radius: 4px; padding: 18px 16px; background: #f4efed; }
+.pkg-modal__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.pkg-modal__row strong { display: block; font-size: 16px; font-weight: 400; }
+.pkg-modal__row small { color: #555; font-size: 12px; }
+.pkg-modal__row > span { font-size: 15px; }
+.pkg-modal__total { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; border-top: 1px solid #d8d0ce; padding-top: 14px; }
+.pkg-modal__total strong { font-size: 15px; font-weight: 500; }
+.pkg-modal__total span { color: var(--ts-primary); font-size: 24px; }
+.pkg-modal__warn { display: flex; align-items: center; gap: 14px; border: 1px solid #b8650f; border-radius: 4px; padding: 10px 14px; background: #fddcb5; color: #4a3a2a; }
+.pkg-modal__warn svg { flex: 0 0 auto; color: #b8650f; }
+.pkg-modal__warn p { margin: 0; font-size: 13px; line-height: 1.45; }
+.pkg-modal__actions { display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #e3dcdb; padding-top: 16px; }
