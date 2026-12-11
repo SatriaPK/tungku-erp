@@ -336,7 +336,7 @@ export function ClientTransactions() {
   }
   const tone = (s: string, overdue: boolean) => s === 'paid' ? 'success' : s === 'cancelled' || s === 'refunded' || overdue ? 'error' : s === 'draft' ? 'neutral' : 'warning'
   return (
-    <div className="cp-page">
+    <div className="cp-page cp-page--transactions">
       <div className="cp-head"><h1>Transaksi Saya</h1><p>Lihat invoice, jumlah tagihan, dan status pembayaran terbaru dari studio.</p></div>
       {paymentReturn === 'success' && <p role="status" className="cp-ok">Pembayaran diterima. Status invoice diperbarui otomatis dalam beberapa saat.</p>}
       {paymentReturn === 'failed' && <p role="alert" className="cp-error">Pembayaran belum berhasil. Silakan buka invoice dan coba lagi.</p>}
