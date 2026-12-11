@@ -37,6 +37,9 @@ Route::middleware(['auth:sanctum', 'active', 'role:manager'])
         Route::get('clients', [WorkspaceLookupController::class, 'clients']);
         Route::post('clients', [WorkspaceLookupController::class, 'storeClient'])->middleware('throttle:20,1');
         Route::get('invoices', [WorkspaceLookupController::class, 'invoices']);
+        Route::get('invoices/{invoice}', [\App\Http\Controllers\Api\V1\Manager\InvoiceController::class, 'show'])->whereNumber('invoice');
+        Route::get('invoices/{invoice}/pdf', [\App\Http\Controllers\Api\V1\Manager\InvoiceController::class, 'pdf'])->whereNumber('invoice');
+        Route::post('invoices/{invoice}/record-cash', [\App\Http\Controllers\Api\V1\Manager\InvoiceController::class, 'recordCash'])->whereNumber('invoice')->middleware('throttle:finance-write');
         Route::get('dashboard/operator-activities', [DashboardController::class, 'activities']);
         Route::get('operators', [OperatorController::class, 'index']);
         Route::post('operators', [OperatorController::class, 'store']);
@@ -98,6 +101,9 @@ Route::middleware(['auth:sanctum', 'active', 'role:manager'])
         Route::get('projects/{project}', [ProjectController::class, 'show'])->whereNumber('project');
         Route::post('projects', [ProjectController::class, 'store']);
         Route::post('projects/coupon-preview', [ProjectController::class, 'previewCoupon'])->middleware('throttle:30,1');
+        Route::post('projects/check-slot', [ProjectController::class, 'checkSlot'])->middleware('throttle:60,1');
+        Route::get('projects/{project}/payment-hold', [ProjectController::class, 'paymentHold'])->whereNumber('project');
+        Route::post('projects/{project}/cancel-pending', [ProjectController::class, 'cancelPending'])->whereNumber('project');
 
         Route::post('track-progress/{progress}/submissions/{submission}/review', [TrackStageReviewController::class, 'store'])
             ->whereNumber(['progress', 'submission']);

@@ -166,3 +166,39 @@
 @media (max-width: 1300px) { .pc-methods { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1100px) { .pc-grid--detail { grid-template-columns: 1fr; } }
 @media (max-width: 700px) { .pc-detail-cards { grid-template-columns: 1fr; } }
+/* Langkah Detail & Pembayaran: judul sub-bagian konsisten dengan "Metode Pembayaran". */
+.pc-box .pc-overline { margin: 24px 0 4px; padding-top: 20px; border-top: 1px solid var(--pc-border); color: var(--ts-on-surface); font-size: 16px; font-weight: 500; line-height: 24px; letter-spacing: 0; text-transform: none; }
+.pc-box .pc-plans { margin-top: 12px; }
+.pc-plans button { min-height: 36px; padding: 6px 20px; font-size: 14px; }
+.pc-pay .pc-overline { color: var(--ts-on-surface); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.pc-coupon .pc-input { min-height: 40px; }
+.pc-coupon .pc-input::placeholder { text-transform: none; }
+.pc-coupon__apply { min-height: 40px; }
+.pc-pay { position: static; }
+.pc-box .pc-overline + .pc-box__hint { margin-bottom: 0; }
+/* Alur 4 langkah: Paket & Klien → Jadwal & Track → Pembayaran → Tunggu Pembayaran */
+.pc-stepper { flex-wrap: wrap; row-gap: 6px; }
+.pc-stepper li .pc-stepper__line { display: inline-block; width: 28px; margin-right: 2px; }
+.pc-stepper li.is-done + li .pc-stepper__line, .pc-stepper li.is-active .pc-stepper__line { background: var(--pc-primary); }
+.pc-schedule { display: flex; max-width: 960px; flex-direction: column; gap: 16px; }
+.pc-schedule__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pc-schedule__grid .pc-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.pc-schedule__grid select.pc-input { min-height: 42px; }
+.pc-slot { display: flex; align-items: center; gap: 6px; margin: 14px 0 0; border-radius: 6px; padding: 10px 12px; background: #fbf7f6; color: var(--pc-muted); font-size: 13px; }
+.pc-slot--ok { background: #dcf5e6; color: #00522b; }
+.pc-slot--bad { background: #ffdad6; color: #93000a; }
+.pc-optional { color: var(--pc-muted); font-size: 13px; font-weight: 400; }
+.pc-tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px 16px; margin: 0; padding: 0; list-style: none; }
+.pc-tracks li { display: flex; align-items: center; gap: 10px; }
+.pc-tracks li > span { display: grid; flex: 0 0 28px; height: 28px; place-items: center; border-radius: 50%; background: #f4ebe9; font-size: 12px; font-weight: 600; }
+.pc-schedule__actions { display: flex; justify-content: flex-end; gap: 10px; }
+.pc-hold__icon { background: #ffdcbe !important; color: #6d4c00 !important; }
+.pc-hold__timer { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 4px 0 12px; }
+.pc-hold__timer span { color: var(--pc-muted); font-size: 12px; }
+.pc-hold__timer strong { font-size: 36px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.pc-hold__timer.is-urgent strong { color: var(--ts-error, #ba1a1a); }
+.pc-hold__note { margin: 12px 0 0; color: var(--pc-muted); font-size: 13px; }
+.pc-hold__ask { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 12px; border-radius: 6px; padding: 14px; background: #fbf7f6; }
+.pc-hold__ask p { margin: 0; font-size: 14px; }
+.pc-done--failed .pc-done__icon { background: #ffdad6; color: #ba1a1a; }
+@media (max-width: 900px) { .pc-schedule__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

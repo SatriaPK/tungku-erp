@@ -74,7 +74,7 @@ export default function ManagerExpensesPage() {
         </div>
         <div className="exp-breakdown"><h3>Rincian per kategori</h3>
           {(() => { const rows = summary && summary.by_category.length > 0 ? summary.by_category : categories.filter((c) => c.is_active).slice(0, 8).map((c) => ({ id: c.id, name: c.name, total: 0 }))
-            return rows.length > 0 ? <ul>{rows.map((c, i) => <li key={c.id}><span>{c.name}</span><div className="exp-bar"><i className={`exp-bar--${BAR_TONES[i % BAR_TONES.length]}`} style={{ width: `${(c.total / maxCategory) * 100}%` }} /></div><b>{money(c.total)}</b></li>)}</ul> : <p className="exp-muted">Belum ada kategori pengeluaran.</p> })()}
+            return rows.length > 0 ? <ul>{rows.map((c, i) => <li key={c.id}><span title={c.name}>{c.name}</span><div className="exp-bar"><i className={`exp-bar--${BAR_TONES[i % BAR_TONES.length]}`} style={{ width: `${(c.total / maxCategory) * 100}%` }} /></div><b>{money(c.total)}</b></li>)}</ul> : <p className="exp-muted">Belum ada kategori pengeluaran.</p> })()}
         </div>
       </div>
 

@@ -137,3 +137,9 @@
   .pd-summary__row > span + span { border-top: 1px solid var(--ts-outline-variant); border-left: 0; }
 }
 .pd-operator__none { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-bottom: 16px; }
+.pd-assign-banner { display: flex; align-items: center; gap: 16px; border: 1px solid #ffb4a8; border-radius: 8px; padding: 16px 20px; background: #fff3f1; }
+.pd-assign-banner > div { flex: 1; }
+.pd-assign-banner strong { font-size: 16px; font-weight: 500; }
+.pd-assign-banner p { margin: 2px 0 0; color: var(--ts-on-surface-variant); font-size: 14px; }
+.pd-assign-banner__icon { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border-radius: 50%; background: #ffdad6; color: #c0392b; }
+@media (max-width: 720px) { .pd-assign-banner { flex-wrap: wrap; } }

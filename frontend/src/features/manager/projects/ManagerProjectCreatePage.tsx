@@ -6,6 +6,9 @@ import { getCurrentUser } from '../../../lib/auth-api'
 import { createManagerProject, getAllActiveManagerPackages, getManagerBasePrices, getManagerClientOptions, previewProjectCoupon } from '../../../lib/manager-packages-api'
 import type { CreatedManagerProject, ManagerBasePrice, ManagerClientOption, ManagerPackage, ProjectCouponPreview, ProjectPaymentMethod, ProjectPaymentPlan } from '../../../lib/manager-packages-api'
 import { managerRequest, type Collection } from '../workspace/manager-api'
+import { ProjectPaymentHold, type HoldOutcome } from './ProjectPaymentHold'
+import { ProjectScheduleStep } from './ProjectScheduleStep'
+import { slotPayload, type ScheduleValue, type SlotState } from './project-schedule'
 import '../dashboard/ManagerDashboard.css'
 import './ManagerProjectCreatePage.css'
 
@@ -113,7 +116,11 @@ export default function ManagerProjectCreatePage() {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [created, setCreated] = useState<CreatedManagerProject | null>(null)
-  const [detailStep, setDetailStep] = useState(false)
+  const [wizard, setWizard] = useState<1 | 2 | 3>(1)
+  const [schedule, setSchedule] = useState<ScheduleValue>({ roomId: '', date: '', start: '10:00', end: '13:00' })
+  const [slot, setSlot] = useState<SlotState>({ kind: 'idle' })
+  const [titles, setTitles] = useState<string[]>([])
+  const [outcome, setOutcome] = useState<HoldOutcome | null>(null)
   const [basePrices, setBasePrices] = useState<ManagerBasePrice[]>([])
   const [poPercentage, setPoPercentage] = useState(50)
   const [method, setMethod] = useState<ProjectPaymentMethod>('cash')
@@ -185,7 +192,8 @@ export default function ManagerProjectCreatePage() {
     setSaving(true)
     setError(null)
     try {
-      setCreated(await createManagerProject({ package_id: pkg.id, client_id: client.id, name: name.trim(), payment_plan: plan, payment_method: method, ...(coupon ? { coupon_code: coupon.code } : {}) }))
+      setOutcome(null)
+      setCreated(await createManagerProject({ package_id: pkg.id, client_id: client.id, name: name.trim(), payment_plan: plan, payment_method: method, track_titles: titles.map((t) => t.trim()), recording: pkg.include_recording ? slotPayload(schedule) : null, ...(coupon ? { coupon_code: coupon.code } : {}) }))
     } catch (e) {
       const failure = e as Error & { errors?: Record<string, string[]> }
       setError(failure.errors?.coupon_code?.[0] ?? failure.message)
@@ -194,8 +202,10 @@ export default function ManagerProjectCreatePage() {
     }
   }
 
-  const resetAll = () => { setCreated(null); setDetailStep(false); setPkg(null); setClient(null); setName(''); setCoupon(null); setCouponInput(''); setCouponError(''); setMethod('cash'); setPlan('dp') }
-  const step = created || detailStep ? 2 : 1
+  const resetAll = () => { setCreated(null); setOutcome(null); setWizard(1); setTitles([]); setSlot({ kind: 'idle' }); setSchedule({ roomId: '', date: '', start: '10:00', end: '13:00' }); setPkg(null); setClient(null); setName(''); setCoupon(null); setCouponInput(''); setCouponError(''); setMethod('cash'); setPlan('dp') }
+  const step = created ? 4 : wizard
+  const retry = () => { setCreated(null); setOutcome(null); setWizard(2) }
+  const steps = ['Paket & Klien', 'Jadwal & Track', 'Pembayaran', 'Tunggu Pembayaran']
 
   return (
     <div className="manager-shell">
@@ -204,38 +214,48 @@ export default function ManagerProjectCreatePage() {
         <UpperNavBar path="/project" title="Buat Project" />
         <div className="pc-content">
           <div className="pc-top">
-            {detailStep && !created
-              ? <button className="pc-back pc-back--primary" onClick={() => setDetailStep(false)} type="button"><Icon name="arrow-right" size={20} /> Kembali ke pilih paket &amp; klien</button>
+            {(wizard === 2 || wizard === 3) && !created
+              ? <button className="pc-back pc-back--primary" onClick={() => setWizard(wizard === 3 ? 2 : 1)} type="button"><Icon name="arrow-right" size={20} /> Kembali ke {wizard === 3 ? 'jadwal & track' : 'pilih paket & klien'}</button>
               : <button className="pc-back" onClick={() => navigate('/project')} type="button"><Icon name="chevron-left" size={16} /> Kembali ke Daftar Project</button>}
             <ol aria-label="Langkah" className="pc-stepper">
-              <li className={step === 1 ? 'is-active' : 'is-done'}><span>{step > 1 ? <Icon name="check" size={16} /> : 1}</span> Paket &amp; Klien</li>
-              <li aria-hidden="true" className="pc-stepper__line" />
-              <li className={step === 2 ? 'is-active' : ''}><span>2</span> Detail &amp; Pembayaran</li>
+              {steps.map((label, index) => { const n = index + 1; const done = step > n || (n === 4 && outcome === 'paid'); return <li className={done ? 'is-done' : step === n ? 'is-active' : ''} key={label}>{index > 0 && <i aria-hidden="true" className="pc-stepper__line" />}<span>{done ? <Icon name="check" size={16} /> : n}</span> {label}</li> })}
             </ol>
           </div>
 
           {error ? <p className="pc-error" role="alert">{error}</p> : null}
 
-          {created ? (
+          {created && outcome === null ? (
+            <ProjectPaymentHold created={created} onDone={setOutcome} />
+          ) : created && outcome === 'cancelled' ? (
+            <section className="pc-done pc-done--failed">
+              <div className="pc-done__icon"><Icon name="close" size={32} /></div>
+              <h2>Project tidak dibuat</h2>
+              <p>Pembayaran untuk <strong>{created.project.name}</strong> tidak diterima sampai batas waktu atau dibatalkan. Slot rekaman sudah dilepas dan invoice {created.invoice.invoice_number} dibatalkan.</p>
+              <div className="pc-done__actions">
+                <Button onClick={() => navigate('/project')} variant="outlined">Ke Daftar Project</Button>
+                <Button onClick={retry}>Ulangi Pembayaran</Button>
+              </div>
+            </section>
+          ) : created ? (
             <section className="pc-done">
               <div className="pc-done__icon"><Icon name="badge-check" size={32} /></div>
               <h2>Project berhasil dibuat</h2>
-              <p><strong>{created.project.name}</strong> untuk {created.project.client_name}. {created.payment ? 'Pembayaran tunai menunggu konfirmasi di Invoice › Pembayaran.' : 'Invoice sudah diterbitkan dan bisa dibayar klien dari portal client.'}</p>
+              <p>Pembayaran diterima. <strong>{created.project.name}</strong> untuk {created.project.client_name} sekarang menunggu penugasan operator.</p>
               <dl>
                 <div><dt>Kode Project</dt><dd>{created.project.code}</dd></div>
                 <div><dt>No. Invoice</dt><dd>{created.invoice.invoice_number}</dd></div>
                 <div><dt>Harga Project</dt><dd>{rupiah(Number(created.project.price))}</dd></div>
-                <div><dt>Ditagih Sekarang</dt><dd>{rupiah(Number(created.invoice.total))}</dd></div>
-                <div><dt>Jatuh Tempo</dt><dd>{created.invoice.due_date ?? '-'}</dd></div>
-                <div><dt>Status</dt><dd>Menunggu Pembayaran</dd></div>
+                <div><dt>Dibayar</dt><dd>{rupiah(Number(created.invoice.total))}</dd></div>
+                <div><dt>Status</dt><dd>Perlu Assign Operator</dd></div>
               </dl>
               <div className="pc-done__actions">
-                <Button onClick={() => navigate('/project')} variant="outlined">Ke Daftar Project</Button>
-                <Button onClick={() => navigate(`/project/${created.project.id}`)} variant="outlined">Lihat Detail Project</Button>
-                <Button onClick={resetAll}>Buat Project Lain</Button>
+                <Button onClick={resetAll} variant="outlined">Buat Project Lain</Button>
+                <Button leadingIcon="account-box" onClick={() => navigate(`/project/${created.project.id}`)}>Pilih Operator</Button>
               </div>
             </section>
-          ) : detailStep && pkg && client ? (
+          ) : wizard === 2 && pkg && client ? (
+            <ProjectScheduleStep onBack={() => setWizard(1)} onNext={() => { setError(null); setWizard(3) }} pkg={pkg} schedule={schedule} setSchedule={setSchedule} setSlot={setSlot} setTitles={setTitles} slot={slot} titles={titles} />
+          ) : wizard === 3 && pkg && client ? (
             <div className="pc-grid pc-grid--detail">
               <div className="pc-detail-main">
                 <div className="pc-detail-cards">
@@ -266,6 +286,7 @@ export default function ManagerProjectCreatePage() {
                     {METHODS.map((item) => <label className={`pc-method${method === item.key ? ' is-selected' : ''}`} key={item.key}><input checked={method === item.key} name="pc-method" onChange={() => setMethod(item.key)} type="radio" /><strong>{item.label}</strong><small>{item.hint}</small></label>)}
                   </div>
                   <h4 className="pc-overline">Jenis Pembayaran</h4>
+                  <p className="pc-box__hint">Bayar uang muka atau lunas di awal</p>
                   <div className="pc-plans" role="radiogroup" aria-label="Jenis pembayaran">
                     <button aria-checked={plan === 'dp'} className={plan === 'dp' ? 'is-active' : ''} onClick={() => setPlan('dp')} role="radio" type="button">DP {poLabel}</button>
                     <button aria-checked={plan === 'full'} className={plan === 'full' ? 'is-active' : ''} onClick={() => setPlan('full')} role="radio" type="button">Lunas</button>
@@ -292,8 +313,8 @@ export default function ManagerProjectCreatePage() {
                 <div className="pc-pay__total"><span>Total</span><strong>{rupiah(total)}</strong></div>
                 <div className="pc-pay__now"><span>Dibayar sekarang</span><strong>{rupiah(payNow)}</strong></div>
                 {plan === 'dp' && total > payNow && <p className="pc-pay__note">Sisa {rupiah(total - payNow)} ditagih otomatis saat produksi selesai.</p>}
-                <Button className="pc-confirm" disabled={saving} onClick={() => void confirm()}>{saving ? 'Membuat...' : 'Konfirmasi & Buat Proyek'}</Button>
-                <Button className="pc-confirm" disabled={saving} onClick={() => setDetailStep(false)} variant="outlined">Kembali</Button>
+                <Button className="pc-confirm" disabled={saving} onClick={() => void confirm()}>{saving ? 'Membuat...' : 'Buat & Tunggu Pembayaran'}</Button>
+                <Button className="pc-confirm" disabled={saving} onClick={() => setWizard(2)} variant="outlined">Kembali</Button>
               </aside>
             </div>
           ) : (
@@ -354,7 +375,7 @@ export default function ManagerProjectCreatePage() {
                   <label className="pc-label" htmlFor="pc-name">Nama Project</label>
                   <input className="pc-input" id="pc-name" maxLength={120} onChange={(e) => setName(e.target.value)} placeholder="Contoh: Album Senja" value={name} />
                 </div>
-                <Button className="pc-confirm" disabled={!canConfirm} onClick={() => { setError(null); setDetailStep(true) }}>Konfirmasi</Button>
+                <Button className="pc-confirm" disabled={!canConfirm} onClick={() => { setError(null); if (pkg && titles.length !== pkg.track_count) setTitles(Array.from({ length: Math.max(1, pkg.track_count) }, (_, i) => titles[i] ?? '')); setWizard(2) }}>Lanjut</Button>
               </aside>
             </div>
           )}

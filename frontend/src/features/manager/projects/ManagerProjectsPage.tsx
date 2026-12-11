@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { ManagerSideNav, UpperNavBar } from '../../../components/layout'
-import { Badge, Button, Icon, Input, LoadingScreen, ProjectCard, StatCard } from '../../../components/ui'
+import { ManagerTopbarTools } from '../../../components/layout/ManagerTopbarTools'
+import { Badge, Icon, LoadingScreen, ProjectCard, StatCard } from '../../../components/ui'
 import type { BadgeTone, IconName, ProjectCardProps } from '../../../components/ui'
 import { getCurrentUser, getManagerProjects } from '../../../lib/manager-dashboard-api'
 import type { ManagerProject, ManagerProjectPage, ManagerUser } from '../../../lib/manager-dashboard-api'
@@ -95,8 +96,6 @@ export default function ManagerProjectsPage() {
   const [viewportWidth, setViewportWidth] = useState(1440)
   const [page, setPage] = useState(1)
   const [initialDataLoading, setInitialDataLoading] = useState(true)
-  const [searchOpen, setSearchOpen] = useState(false)
-  const searchContainerRef = useRef<HTMLDivElement>(null)
   const sortButtonRef = useRef<HTMLButtonElement>(null)
   const sortPopoverRef = useRef<HTMLDivElement>(null)
   const [sortPopoverPosition, setSortPopoverPosition] = useState({ top: 0, right: 0 })
@@ -128,20 +127,6 @@ export default function ManagerProjectsPage() {
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
-
-  useEffect(() => {
-    if (!searchOpen) return
-    const onOutsidePointer = (event: PointerEvent) => {
-      if (event.target instanceof Node && !searchContainerRef.current?.contains(event.target)) setSearchOpen(false)
-    }
-    const onEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setSearchOpen(false) }
-    document.addEventListener('pointerdown', onOutsidePointer)
-    document.addEventListener('keydown', onEscape)
-    return () => {
-      document.removeEventListener('pointerdown', onOutsidePointer)
-      document.removeEventListener('keydown', onEscape)
-    }
-  }, [searchOpen])
 
   useEffect(() => {
     if (!sortPopoverOpen) return
@@ -283,15 +268,7 @@ export default function ManagerProjectsPage() {
     <div className="manager-shell">
       <ManagerSideNav managerName={user?.name ?? 'Manager'} pendingProjectAssignments={pendingProjectAssignments} />
       <main className="manager-main manager-projects-page">
-        <UpperNavBar path="/project" title="Project" tools={<>
-          <Button aria-label="Project Baru" className="manager-create-button" leadingIcon="plus" onClick={() => navigate('/project/buat')}>Project Baru</Button>
-          <div className={`manager-search-wrap${searchOpen ? ' is-open' : ''}`} ref={searchContainerRef}>
-            <Input aria-label="Cari project, klien, operator" className="manager-search" leadingIcon="search" onChange={(event) => updateFilters(() => setQuery(event.target.value))} placeholder="Cari project, klien, operator..." value={query} />
-            <button aria-expanded={searchOpen} aria-label={searchOpen ? 'Tutup pencarian' : 'Buka pencarian'} className="manager-topbar__icon manager-search-toggle" onClick={() => setSearchOpen((open) => !open)} type="button"><Icon name="search" size={20} /></button>
-          </div>
-          <button aria-label="Pengaturan" className="manager-topbar__icon manager-topbar__settings" type="button"><Icon name="settings" size={20} /></button>
-          <button aria-label="Notifikasi" className="manager-topbar__icon" type="button"><Icon name="bell" size={20} /></button>
-        </>} />
+        <UpperNavBar path="/project" title="Project" tools={<ManagerTopbarTools search={query} onSearchChange={(value) => updateFilters(() => setQuery(value))} />} />
 
         <div className="manager-projects-content">
           <section aria-label="Ringkasan project" className="manager-project-stats">

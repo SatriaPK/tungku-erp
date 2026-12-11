@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { ManagerSideNav, UpperNavBar } from '../../../components/layout'
+import { ManagerTopbarTools } from '../../../components/layout/ManagerTopbarTools'
 import { Badge, Button, Icon, Input, ManagerPackageStageFilter, ManagerPackageStatCard, ProjectCard } from '../../../components/ui'
 import type { BadgeTone, IconName, ProjectCardProps } from '../../../components/ui'
 import { getCurrentUser, getManagerDashboard } from '../../../lib/manager-dashboard-api'
@@ -308,7 +309,7 @@ export default function ManagerOperatorsPage() {
     <div className="manager-shell">
       <ManagerSideNav managerName={managerName} pendingProjectAssignments={pendingProjectAssignments} />
       <main className="manager-main manager-operators-page">
-        <UpperNavBar path="/operator" title="Operator" tools={<><Button aria-label="Project Baru" className="manager-create-button" leadingIcon="plus">Project Baru</Button><label className="manager-search manager-operators-global-search"><Icon name="search" size={20} /><span className="manager-visually-hidden">Cari operator</span><input onChange={(event) => setSearch(event.target.value)} placeholder="Cari project, klien, operator..." type="search" value={search} /></label><button aria-label="Pengaturan" className="manager-topbar__icon" type="button"><Icon name="settings" size={25} /></button><button aria-label="Notifikasi" className="manager-topbar__icon" type="button"><Icon name="bell" size={25} /></button></>} />
+        <UpperNavBar path="/operator" title="Operator" tools={<ManagerTopbarTools search={search} onSearchChange={setSearch} />} />
 
         <div className="manager-operators-content">
           <section aria-label="Ringkasan operator" className="manager-operator-stats">

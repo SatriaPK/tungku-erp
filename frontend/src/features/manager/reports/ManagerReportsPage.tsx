@@ -126,7 +126,7 @@ function Entries({ title, link, rows, sourceLabel, sign }: { title: string; link
 }
 
 function Trend({ trend }: { trend: Report['trend'] }) {
-  const W = 1000, H = 150, padL = 56, padB = 22
+  const W = 1200, H = 220, padL = 64, padB = 22
   const max = Math.max(1, ...trend.flatMap((t) => [t.revenue, t.expense]))
   const step = Math.pow(10, Math.floor(Math.log10(max)))
   const top = Math.ceil(max / step) * step
@@ -139,9 +139,9 @@ function Trend({ trend }: { trend: Report['trend'] }) {
   return <div className="rep-trend">
     <div className="rep-trend__head"><h3>Tren bulanan <span>{first && last ? `${MONTHS[first.month - 1]}–${MONTHS[last.month - 1]} ${last.year}` : ''}</span></h3>
       <div className="rep-legend"><span className="is-green">Pendapatan</span><span className="is-red">Pengeluaran</span></div></div>
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Grafik pendapatan dan pengeluaran enam bulan terakhir">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Grafik pendapatan dan pengeluaran enam bulan terakhir">
       <rect x={x(trend.length - 1) - 24} y={0} width={48} height={H - padB} className="rep-trend__focus" />
-      {ticks.map((t) => <g key={t}><line x1={padL} x2={W} y1={y(t)} y2={y(t)} className="rep-trend__grid" /><text x={0} y={y(t) + 4} className="rep-trend__axis">{axis(t)}</text></g>)}
+      {ticks.map((t) => <g key={t}><line x1={padL} x2={W} y1={y(t)} y2={y(t)} className="rep-trend__grid" /><text x={padL - 10} y={y(t) + 4} textAnchor="end" className="rep-trend__axis">{axis(t)}</text></g>)}
       <path d={line('revenue')} className="rep-trend__line is-green" />
       <path d={line('expense')} className="rep-trend__line is-red" />
       {trend.map((t, i) => <g key={`${t.year}-${t.month}`}>

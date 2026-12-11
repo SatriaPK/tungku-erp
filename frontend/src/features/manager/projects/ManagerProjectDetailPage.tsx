@@ -113,6 +113,11 @@ export default function ManagerProjectDetailPage() {
 
           {error && <p className="pd-error" role="alert">{error} <Button onClick={() => load()} variant="text">Coba lagi</Button></p>}
           {project && <>
+            {project.status === 'awaiting_assignment' && <div className="pd-assign-banner" role="status">
+              <span className="pd-assign-banner__icon"><Icon name="account-box" size={24} /></span>
+              <div><strong>Project ini perlu operator</strong><p>Pembayaran sudah diterima. Tugaskan operator agar produksi bisa dimulai.</p></div>
+              <Button leadingIcon="account-box" onClick={() => setAssignOpen(true)}>Pilih Operator</Button>
+            </div>}
             <section className="pd-card pd-summary" aria-label="Ringkasan project">
               <div className="pd-summary__top">
                 <div><h2>{project.name}</h2><span>{project.code}</span></div>

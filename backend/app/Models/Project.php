@@ -38,6 +38,7 @@ class Project extends Model
         'final_payment_amount' => 'integer',
         'status' => ProjectStatus::class,
         'completed_at' => 'datetime',
+        'payment_due_at' => 'datetime',
     ];
 
     protected $fillable = [
@@ -52,6 +53,7 @@ class Project extends Model
         'final_payment_amount',
         'status',
         'completed_at',
+        'payment_due_at',
     ];
 
     /**
@@ -116,6 +118,11 @@ class Project extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
     }
 
     public function recordingSessions(): HasMany

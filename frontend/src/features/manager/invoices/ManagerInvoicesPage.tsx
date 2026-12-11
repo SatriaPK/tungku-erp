@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { Badge, Icon, type BadgeTone } from '../../../components/ui'
 import { managerRequest, type Collection, type Row } from '../workspace/manager-api'
 import ManagerWorkspace from '../workspace/ManagerWorkspace'
+import { ManagerInvoiceDetail } from './ManagerInvoiceDetail'
 import './ManagerInvoicesPage.css'
 
 const PROJECT_STATUS: Record<string, { label: string; tone: BadgeTone }> = {
@@ -31,7 +32,8 @@ function formatDate(value: unknown) {
 type ProjectInfo = { id?: number; name?: string; status?: string; package_name?: string; created_at?: string }
 
 export default function ManagerInvoicesPage() {
-  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const detailId = Number(params.get('detail')) || null
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
   const [projectStatus, setProjectStatus] = useState('')
@@ -45,11 +47,11 @@ export default function ManagerInvoicesPage() {
     return () => window.clearTimeout(timer)
   }, [search])
 
-  const params = new URLSearchParams({ page: String(page) })
-  if (query) params.set('search', query)
-  if (projectStatus) params.set('project_status', projectStatus)
-  if (status) params.set('status', status)
-  const key = params.toString()
+  const listParams = new URLSearchParams({ page: String(page) })
+  if (query) listParams.set('search', query)
+  if (projectStatus) listParams.set('project_status', projectStatus)
+  if (status) listParams.set('status', status)
+  const key = listParams.toString()
 
   useEffect(() => {
     let active = true
@@ -59,7 +61,9 @@ export default function ManagerInvoicesPage() {
       if (active) setState({ key, rows: [], total: 0, lastPage: 1, error: cause instanceof Error ? cause.message : 'Invoice tidak dapat dimuat.' })
     })
     return () => { active = false }
-  }, [key])
+  }, [key, detailId])
+
+  if (detailId) return <ManagerInvoiceDetail id={detailId} onBack={() => setParams({})} />
 
   if (payments) {
     return (
@@ -109,7 +113,7 @@ export default function ManagerInvoicesPage() {
                           <td>{formatDate(project.created_at ?? row.issue_date ?? row.created_at)}</td>
                           <td>{ps ? <Badge tone={ps.tone} className="inv-badge">{ps.label}</Badge> : '—'}</td>
                           <td>{is ? <Badge tone={is.tone} className="inv-badge">{is.label}</Badge> : '—'}</td>
-                          <td>{project.id ? <button type="button" className="inv-link" onClick={() => navigate(`/project/${project.id}`)}>Lihat Detail <Icon name="arrow-right" size={16} aria-hidden="true" /></button> : '—'}</td>
+                          <td><button type="button" className="inv-link" onClick={() => setParams({ detail: String(row.id) })}>{row.status === 'issued' ? 'Bayar' : 'Lihat Invoice'} <Icon name="arrow-right" size={16} aria-hidden="true" /></button></td>
                         </tr>
                       )
                     })}

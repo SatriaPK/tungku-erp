@@ -59,6 +59,11 @@ export function ManagerSideNav({
     getCurrentUser().then((current) => { if (alive) setAvatarUrl(current.avatar_url ?? null) }).catch(() => undefined)
     return () => { alive = false }
   }, [profileImageSrc])
+  useEffect(() => {
+    const sync = (e: Event) => { const u = (e as CustomEvent<{ name: string; avatar_url?: string | null }>).detail; setAvatarUrl(u.avatar_url ?? null); setProfileName(u.name) }
+    window.addEventListener('auth:user-updated', sync)
+    return () => window.removeEventListener('auth:user-updated', sync)
+  }, [])
   const avatarSrc = profileImageSrc ?? avatarUrl
   async function leave() {
     if (onLogout) { onLogout(); return }

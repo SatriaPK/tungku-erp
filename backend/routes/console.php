@@ -10,5 +10,6 @@ Artisan::command('inspire', function () {
 
 Schedule::command('payment:expire')->everyFiveMinutes();
 Schedule::command('payment:sync')->hourly();
+Schedule::command('project:cancel-unpaid')->everyMinute()->withoutOverlapping();
 Schedule::command('crm:purge-expired-data')->daily()->withoutOverlapping();
 Schedule::command('operator-activities:record-overdue')->everyMinute()->withoutOverlapping();

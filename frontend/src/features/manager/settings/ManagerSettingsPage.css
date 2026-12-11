@@ -97,3 +97,7 @@
 @media (max-width: 1100px) { .set-studio-grid, .set-profile { grid-template-columns: 1fr; } .set-rules { border-left: 0; border-top: 1px solid var(--ts-outline-variant); } .set-profile__who { border-right: 0; padding-bottom: 20px; } .set-profile { padding: 24px; } .set-profile__fields { padding-left: 0; } }
 @media (max-width: 720px) { .set-grid-2 { grid-template-columns: 1fr; } .set-tabs { overflow-x: auto; } }
 .set-modal > * { flex-shrink: 0; }
+
+.set-profile__photo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; }
+.set-profile__who .set-profile__hint { font-size: 11px; }
+.set-profile__fields .set-label input { min-height: 44px; }

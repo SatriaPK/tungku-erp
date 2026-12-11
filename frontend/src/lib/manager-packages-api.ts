@@ -236,7 +236,7 @@ export interface ManagerClientOption {
 }
 
 export interface CreatedManagerProject {
-  project: { id: number; code: string; name: string; price: number; po_amount?: number; status: string; client_name: string | null }
+  project: { id: number; code: string; name: string; price: number; po_amount?: number; status: string; client_name: string | null; payment_due_at?: string | null }
   invoice: { id: number; invoice_number: string; total: number; status: string; due_date: string | null }
   payment?: { id: number; amount: number; order_id: string; status: string } | null
 }
@@ -268,7 +268,9 @@ export async function getAllActiveManagerPackages(): Promise<ManagerPackage[]> {
   return all
 }
 
-export async function createManagerProject(input: { package_id: number; client_id: number; name: string; coupon_code?: string; payment_plan?: ProjectPaymentPlan; payment_method?: ProjectPaymentMethod }): Promise<CreatedManagerProject> {
+export interface ProjectRecordingSlot { room_id: number; start_at: string; end_at: string }
+
+export async function createManagerProject(input: { package_id: number; client_id: number; name: string; coupon_code?: string; payment_plan?: ProjectPaymentPlan; payment_method?: ProjectPaymentMethod; track_titles?: string[]; recording?: ProjectRecordingSlot | null }): Promise<CreatedManagerProject> {
   const payload = await managerPackageRequest<{ data: CreatedManagerProject }>('/api/v1/manager/projects', { method: 'POST', body: input })
   return payload.data
 }

@@ -3,7 +3,7 @@
 .rep-banner svg { color: #c0392b; }
 .rep-card { overflow: hidden; border: 1px solid var(--ts-outline-variant); border-radius: 8px; background: var(--ts-surface); }
 .rep-head { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-between; border-bottom: 1px solid var(--ts-outline-variant); }
-.rep-head__title { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; }
+.rep-head__title { display: flex; flex: 1; align-items: center; justify-content: flex-start; gap: 12px; padding: 16px; }
 .rep-head__title h2 { margin: 0; font-size: 24px; font-weight: 400; }
 .rep-status { display: inline-flex; align-items: center; gap: 6px; border-radius: 4px; padding: 6px 12px; font-size: 11px; }
 .rep-status--draft { background: #ece0de; color: #3b2b29; }
@@ -36,7 +36,7 @@
 .rep-legend span::before { display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; border-radius: 2px; content: ''; }
 .rep-legend .is-green::before { background: #006d3b; }
 .rep-legend .is-red::before { background: #d64535; }
-.rep-trend svg { display: block; width: 100%; height: auto; max-height: 220px; overflow: visible; }
+.rep-trend svg { display: block; width: 100%; height: 220px; overflow: visible; }
 .rep-trend__grid { stroke: #ece0de; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .rep-trend__axis, .rep-trend__month { fill: var(--ts-on-surface); font-size: 11px; }
 .rep-trend__month.is-current { fill: #c0392b; }

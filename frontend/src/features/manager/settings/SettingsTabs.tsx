@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Button, Icon, Switch, type IconName } from '../../../components/ui'
-import { getApiErrorMessage, getCurrentUser, updateProfile, type ApiError, type AuthUser } from '../../../lib/auth-api'
+import { getApiErrorMessage, getCurrentUser, updateAvatar, updateProfile, type ApiError, type AuthUser } from '../../../lib/auth-api'
 import { managerRequest } from '../workspace/manager-api'
 
 const toLocalPhone = (phone?: string) => phone?.startsWith('62') ? `0${phone.slice(2)}` : (phone ?? '')
@@ -25,6 +25,8 @@ export function ProfileTab() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [changing, setChanging] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     let active = true
@@ -36,9 +38,20 @@ export function ProfileTab() {
   async function save(event: FormEvent) {
     event.preventDefault()
     setBusy(true); setError(''); setNotice('')
-    try { const u = await updateProfile({ name: form.name.trim(), email: form.email.trim(), phone: toApiPhone(form.phone) }); setUser(u); setNotice('Profil tersimpan.') }
+    try { const u = await updateProfile({ name: form.name.trim(), email: form.email.trim(), phone: toApiPhone(form.phone) }); setUser(u); setNotice('Profil tersimpan.'); window.dispatchEvent(new CustomEvent('auth:user-updated', { detail: u })) }
     catch (e) { setError(firstError(e)) } finally { setBusy(false) }
   }
+
+  async function changeAvatar(file: File | null) {
+    if (file && file.size > 2 * 1024 * 1024) { setError('Ukuran foto maksimal 2 MB.'); return }
+    setUploading(true); setError(''); setNotice('')
+    try {
+      const u = await updateAvatar(file); setUser(u)
+      setNotice(file ? 'Foto profil diperbarui.' : 'Foto profil dihapus.')
+      window.dispatchEvent(new CustomEvent('auth:user-updated', { detail: u }))
+    } catch (e) { setError(firstError(e)) } finally { setUploading(false) }
+  }
+  const pickFile = (e: ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void changeAvatar(f) }
 
   if (!user) return <p className="set-state" role="status">{error || 'Memuat profil…'}</p>
   const initials = user.name.split(' ').slice(0, 2).map((p) => p[0]).join('').toUpperCase()
@@ -48,6 +61,12 @@ export function ProfileTab() {
       <div className="set-profile__who">
         {user.avatar_url ? <img src={user.avatar_url} alt="" /> : <span className="set-profile__initials">{initials}</span>}
         <strong>{user.name}</strong><small>{user.role_label === 'Manager' ? 'Manajer' : user.role_label}</small>
+        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={pickFile} />
+        <div className="set-profile__photo">
+          <Button type="button" variant="outlined" disabled={uploading} onClick={() => fileRef.current?.click()}>{uploading ? 'Mengunggah…' : user.avatar_url ? 'Ganti Foto' : 'Unggah Foto'}</Button>
+          {user.avatar_url && <button type="button" className="set-text-btn" disabled={uploading} onClick={() => void changeAvatar(null)}>Hapus Foto</button>}
+        </div>
+        <small className="set-profile__hint">JPG, PNG, atau WEBP · maks. 2 MB</small>
       </div>
       <div className="set-profile__fields">
         <div className="set-grid-2">

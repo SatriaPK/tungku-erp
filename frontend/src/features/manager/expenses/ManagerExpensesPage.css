@@ -19,9 +19,16 @@
 .exp-total small.is-down svg { color: #006d3b; }
 .exp-breakdown { padding: 16px; }
 .exp-breakdown h3 { margin: 0 0 12px; font-size: 13px; font-weight: 600; }
-.exp-breakdown ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px 28px; margin: 0; padding: 0; list-style: none; }
-.exp-breakdown li { display: grid; grid-template-columns: 100px 1fr auto; align-items: center; gap: 12px; font-size: 12px; }
+.exp-breakdown ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px 32px; margin: 0; padding: 0; list-style: none; }
+.exp-breakdown li { display: grid; grid-template-columns: minmax(150px, 0.9fr) minmax(60px, 1fr) minmax(72px, auto); align-items: center; gap: 12px; font-size: 12px; }
 .exp-breakdown li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.exp-breakdown li b { text-align: right; white-space: nowrap; }
+.exp-table { table-layout: fixed; min-width: 860px; }
+.exp-table th:nth-child(1) { width: 17%; } .exp-table th:nth-child(2) { width: 16%; } .exp-table th:nth-child(3) { width: 27%; }
+.exp-table th:nth-child(4) { width: 15%; text-align: right; } .exp-table td:nth-child(4) { text-align: right; }
+.exp-table th:nth-child(5) { width: 14%; } .exp-table th:nth-child(6) { width: 11%; }
+.exp-table td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.exp-table td.exp-empty { white-space: normal; }
 .exp-breakdown li b { font-weight: 400; }
 .exp-bar { overflow: hidden; height: 6px; border-radius: 999px; background: #f1ecea; }
 .exp-bar i { display: block; height: 100%; border-radius: inherit; }
