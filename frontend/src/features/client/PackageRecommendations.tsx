@@ -52,13 +52,13 @@ export default function PackageRecommendations({ onDetails }: { onDetails: (item
       : !data ? <p role="status">Menyiapkan rekomendasi…</p>
         : data.mode === 'popular' ? <>
           <p>Anda belum memiliki riwayat pesanan, jadi kami tampilkan paket yang paling sering dipesan klien lain. Setelah Anda memesan, rekomendasi akan menyesuaikan riwayat Anda.</p>
-          {data.popular.length === 0 ? <p className="client-recommendation-empty">Belum ada data pesanan. Lihat daftar paket di atas atau buat penawaran kustom.</p>
+          {data.popular.length === 0 ? <p className="client-recommendation-empty">Belum ada data pesanan. Lihat daftar paket di atas.</p>
             : <div className="client-recommendation-grid">{data.popular.map((row, index) => <Card key={row.package.id} item={row.package} best={index === 0} badge={index === 0 ? 'Terpopuler' : `#${index + 1}`} lines={[`Dipesan oleh ${row.clients} klien.`]} onDetails={onDetails} />)}</div>}
         </> : <>
           {profile && <p className="client-recommendation-profile">Berdasarkan {profile.orders} pesanan Anda sebelumnya: rata-rata {profile.track_count} lagu · {profile.recording_hours} jam rekaman · {profile.stages.map((stage) => stageNames[stage]).join(', ')} · sekitar {rupiah(profile.average_price)}.</p>}
           <h3 className="client-recommendation-subhead">Mirip dengan pesanan Anda</h3>
           {!data.knn_available ? <p className="client-recommendation-empty">Layanan rekomendasi sedang tidak tersedia. Silakan coba lagi nanti.</p>
-            : data.knn.length === 0 ? <p className="client-recommendation-empty">Belum ada paket katalog yang sesuai dengan riwayat Anda. Buat penawaran kustom di bawah.</p>
+            : data.knn.length === 0 ? <p className="client-recommendation-empty">Belum ada paket katalog yang sesuai dengan riwayat Anda.</p>
               : <div className="client-recommendation-grid">{data.knn.map((row, index) => <Card key={row.package.id} item={row.package} best={index === 0} badge={index === 0 ? 'Paling Cocok' : `#${index + 1}`} score={row.score} lines={row.reasons} onDetails={onDetails} />)}</div>}
           {data.collaborative.length > 0 && <>
             <h3 className="client-recommendation-subhead">Klien yang memesan paket seperti Anda juga memesan</h3>

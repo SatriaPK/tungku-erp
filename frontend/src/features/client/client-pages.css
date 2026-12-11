@@ -173,3 +173,5 @@ td.cp-state { border: 0; border-radius: 0; }
   .cp-detail__head { flex-direction: column; }
   .cp-hero__tracks { flex-wrap: wrap; }
 }
+/* Paket Tersedia: deskripsi maksimal 2 baris, sisanya "..." */
+.cp-packages .ts-package-card__description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; text-overflow: ellipsis; }

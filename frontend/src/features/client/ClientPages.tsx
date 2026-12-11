@@ -83,7 +83,7 @@ export function ClientDashboard({ name }: { name: string }) {
 
       {projects.error ? <p className="cp-state" role="alert">{projects.error}</p> : projects.loading ? <p className="cp-state" role="status">Memuat project…</p> : featured.length === 0 ? (
         <div className="cp-empty-hero" style={{ backgroundImage: `linear-gradient(rgb(0 0 0 / 62%), rgb(0 0 0 / 62%)), url(${studioPhoto})` }}>
-          <h2>Belum ada project</h2><p>Pilih paket di bawah atau buat penawaran untuk memulai produksi pertamamu.</p>
+          <h2>Belum ada project</h2><p>Pilih paket di bawah untuk memulai produksi pertamamu.</p>
           <Button onClick={() => navigate('/client/packages?buat=1')}>Buat Proyek</Button>
         </div>
       ) : (

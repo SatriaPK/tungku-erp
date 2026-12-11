@@ -51,7 +51,7 @@ export function PackageCard({
           </button>
         )}
       </div>
-      <p className="ts-package-card__description">{description}</p>
+      <p className="ts-package-card__description" title={description}>{description}</p>
       <div aria-label="Tahap dalam paket" className="ts-package-card__phases">
         {phases.map((phase) => (
           <Badge icon={phaseIcons?.[phase] ? undefined : phaseIcon[phase]} key={phase} tone={phaseTone[phase]}>

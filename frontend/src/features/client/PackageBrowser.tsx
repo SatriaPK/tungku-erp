@@ -115,11 +115,11 @@ export function PackageBrowser({ packages, headerSearch, onClearHeaderSearch, re
       <div className="pb-main">
         {searching ? <>
           <div className="pb-title"><h2>{effective.q ? <>Hasil pencarian untuk “{effective.q}”</> : 'Hasil pencarian'}</h2><small>{results.length} hasil</small></div>
-          {shown.length ? <div className="pb-grid">{shown.map(renderCard)}</div> : <p className="pb-empty">Tidak ada paket yang cocok. Ubah filter atau buat penawaran kustom di bawah.</p>}
+          {shown.length ? <div className="pb-grid">{shown.map(renderCard)}</div> : <p className="pb-empty">Tidak ada paket yang cocok. Ubah filter pencarian.</p>}
         </> : <>
           {forYou.length > 0 && <><div className="pb-title"><h2>Untuk Kamu</h2></div><div className="pb-grid">{forYou.map(renderCard)}</div></>}
           <div className="pb-title"><h2>Tersedia</h2></div>
-          {shown.length ? <div className="pb-grid">{shown.map(renderCard)}</div> : <p className="pb-empty">Belum ada paket yang tersedia. Kamu tetap bisa membuat penawaran kustom.</p>}
+          {shown.length ? <div className="pb-grid">{shown.map(renderCard)}</div> : <p className="pb-empty">Belum ada paket yang tersedia.</p>}
         </>}
         {lastPage > 1 && <nav className="pb-pager" aria-label="Halaman paket">
           <button type="button" aria-label="Sebelumnya" disabled={current <= 1} onClick={() => setPage(current - 1)}>‹</button>

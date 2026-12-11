@@ -37,3 +37,26 @@
 .pb-pager button:disabled { color: #bbb; cursor: default; }
 @media (max-width: 1100px) { .pb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .pb { grid-template-columns: 1fr; } .pb-side { position: static; } .pb-grid { grid-template-columns: 1fr; } }
+/* Panel filter diperbesar */
+.pb { grid-template-columns: 300px minmax(0, 1fr); gap: 20px; }
+.pb-side { gap: 22px; border-radius: 8px; padding: 20px 18px; }
+.pb-side__head h2 { font-size: 20px; }
+.pb-side__head button, .pb-group__head button { font-size: 12px; }
+.pb-search { height: 44px; padding: 0 12px; }
+.pb-search input { font-size: 14px; }
+.pb-group { gap: 10px; }
+.pb-group__head span { font-size: 14px; }
+.pb-chips { gap: 6px; }
+.pb-chips button { border: 1px solid #e3dcdb; padding: 7px 14px; font-size: 13px; }
+.pb-chips button.is-on { border-color: var(--ts-primary, #c9473a); }
+.pb-range { gap: 8px; }
+.pb-range > span { font-size: 11px; }
+.pb-range label { height: 42px; padding: 0 10px; }
+.pb-range input { font-size: 14px; }
+.pb-range small { font-size: 12px; }
+.pb-slider { height: 22px; }
+.pb-slider input::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -7px; }
+.pb-slider input::-moz-range-thumb { width: 16px; height: 16px; }
+.pb-submit { height: 44px; font-size: 14px; font-weight: 500; }
+@media (max-width: 1280px) { .pb { grid-template-columns: 270px minmax(0, 1fr); } }
+@media (max-width: 760px) { .pb { grid-template-columns: 1fr; } }
