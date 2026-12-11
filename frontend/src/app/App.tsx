@@ -218,6 +218,7 @@ export default function App() {
         <Route element={<Suspense fallback={<LoadingScreen label="Memuat portal klien" />}><ClientPortal /></Suspense>} path="/client/project" />
         <Route element={<Suspense fallback={<LoadingScreen label="Memuat portal klien" />}><ClientPortal /></Suspense>} path="/client/project/:id" />
         <Route element={<Suspense fallback={<LoadingScreen label="Memuat portal klien" />}><ClientPortal /></Suspense>} path="/client/transaksi" />
+        <Route element={<Suspense fallback={<LoadingScreen label="Memuat portal klien" />}><ClientPortal /></Suspense>} path="/client/buat-proyek" />
         <Route element={<ManagerDashboardRoute />} path="/dashboard/*" />
         <Route element={<Suspense fallback={<LoadingScreen label="Memuat portal Operator" />}><OperatorPortal /></Suspense>} path="/operator" />
         <Route element={<AuthScreen />} path="*" />

@@ -84,7 +84,7 @@ export function ClientDashboard({ name }: { name: string }) {
       {projects.error ? <p className="cp-state" role="alert">{projects.error}</p> : projects.loading ? <p className="cp-state" role="status">Memuat project…</p> : featured.length === 0 ? (
         <div className="cp-empty-hero" style={{ backgroundImage: `linear-gradient(rgb(0 0 0 / 62%), rgb(0 0 0 / 62%)), url(${studioPhoto})` }}>
           <h2>Belum ada project</h2><p>Pilih paket di bawah untuk memulai produksi pertamamu.</p>
-          <Button onClick={() => navigate('/client/packages?buat=1')}>Buat Proyek</Button>
+          <Button onClick={() => navigate('/client/buat-proyek')}>Buat Proyek</Button>
         </div>
       ) : (
         <div className={`cp-featured${featured.length === 1 ? ' is-single' : ''}`}>
@@ -100,7 +100,7 @@ export function ClientDashboard({ name }: { name: string }) {
               phases={stages.filter((s) => item[`include_${s.key}`]).map((s) => s.name)}
               phaseIcons={Object.fromEntries(stages.map((s) => [s.name, <img key={s.key} src={s.icon} alt="" />]))}
               menuIcon={<img src={assets.more} alt="" />} separator={<img src={assets.separator} alt="" />}
-              onSelect={() => navigate(`/client/booking?package=${item.id}`)} onMenuClick={() => navigate(`/client/booking?package=${item.id}`)} />
+              onSelect={() => navigate(`/client/buat-proyek?package=${item.id}`)} onMenuClick={() => navigate(`/client/buat-proyek?package=${item.id}`)} />
           ))}
         </div>
       </section>

@@ -7,6 +7,7 @@ import { assets, stages } from './assets'
 import { ClientWorkspace } from './ClientWorkspace'
 import { getPackages, getPrices, rupiah, type BasePrice, type ClientPackage } from './client-api'
 import { PackageBrowser } from './PackageBrowser'
+import { ClientProjectCreate } from './ClientProjectCreate'
 import './client-portal.css'
 
 function Notice({ children, success = false }: { children: ReactNode; success?: boolean }) {
@@ -30,6 +31,7 @@ function ClientPackages({ user, onUserChange }: { user: AuthUser; onUserChange: 
   const navigate = useNavigate()
   const location = useLocation()
   const isPackagePage = location.pathname === '/client/packages'
+  const isCreatePage = location.pathname === '/client/buat-proyek'
   const view = location.pathname === '/client/booking' ? 'booking' : location.pathname === '/client/project' ? 'project' : location.pathname.startsWith('/client/project/') ? 'project-detail' : location.pathname === '/client/transaksi' ? 'transaksi' : 'dashboard'
   const [packages, setPackages] = useState<ClientPackage[]>([])
   const [prices, setPrices] = useState<BasePrice[]>([])
@@ -76,7 +78,7 @@ function ClientPackages({ user, onUserChange }: { user: AuthUser; onUserChange: 
     finally { setBusy(false) }
   }
 
-  return <div className={`client-portal${isPackagePage ? ' client-portal--packages' : view === 'transaksi' ? ' client-portal--transactions' : ''}`}>
+  return <div className={`client-portal${isPackagePage ? ' client-portal--packages' : view === 'transaksi' ? ' client-portal--transactions' : isCreatePage ? ' client-portal--create' : ''}`}>
     <a className="client-skip" href="#client-content">Lewati navigasi</a>
     <header className="client-navbar" data-figma-node="656:5546">
       <div className="client-navbar-left"><Link className="client-brand" to="/client"><span className="client-brand-mark"><img src={assets.logo} alt="" /></span><span>Tungku Studio</span></Link>
@@ -88,7 +90,7 @@ function ClientPackages({ user, onUserChange }: { user: AuthUser; onUserChange: 
           <NavLink to="/client/transaksi">Transaksi</NavLink>
         </nav>
       </div>
-      <div className="client-navbar-actions"><Button onClick={() => isPackagePage ? window.scrollTo({ top: 0, behavior: 'smooth' }) : navigate('/client/packages')}>Buat Proyek</Button>
+      <div className="client-navbar-actions"><Button onClick={() => navigate('/client/buat-proyek')}>Buat Proyek</Button>
         <label className="client-search"><img src={assets.search} alt="" /><input aria-label="Cari paket" placeholder="Cari paket..." type="search" value={search} onChange={(event) => { setSearch(event.target.value); if (!isPackagePage) navigate('/client/packages') }} /></label>
         <div className="client-popover-anchor" ref={account}><button className="client-avatar" type="button" aria-label={`Akun ${user.name}`} aria-expanded={accountOpen} onClick={() => setAccountOpen(!accountOpen)}>{initials}</button>
           {accountOpen && <div className="client-popover"><h3>{user.name}</h3><p>{user.email}</p><Button variant="text" onClick={() => { setAccountOpen(false); setEditingProfile(true) }}>Edit Profil</Button><Button variant="text" disabled={busy} onClick={() => void leave()}>Logout</Button></div>}
@@ -97,7 +99,7 @@ function ClientPackages({ user, onUserChange }: { user: AuthUser; onUserChange: 
     </header>
 
     <main className="client-content" id="client-content">
-      {!isPackagePage ? <ClientWorkspace view={view} name={user.name} /> : <>
+      {isCreatePage ? <ClientProjectCreate /> : !isPackagePage ? <ClientWorkspace view={view} name={user.name} /> : <>
       <div className="client-page-heading"><h1>Paket yang Kami Sediakan</h1><p>Pilih paket siap pakai untuk proyek Anda. Setiap langkah sudah jelas agar tim dan manager bisa melanjutkan ke tahap berikutnya tanpa keraguan.</p></div>
       {actionError && <Notice>{actionError}</Notice>}
       {error ? <div className="client-load-state"><Notice>{error}</Notice><Button onClick={retry}>Coba lagi</Button></div> : loading ? <p className="client-load-state" role="status">Memuat paket…</p> : <>
@@ -126,7 +128,7 @@ function ClientPackages({ user, onUserChange }: { user: AuthUser; onUserChange: 
         <div className="pkg-modal__total"><strong>Harga Paket</strong><span>{rupiah(selectedPackage.price)}</span></div>
       </div>
       <div className="pkg-modal__warn" role="note"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 7v6M12 16.5v.5" strokeLinecap="round" /></svg><p>Jam rekaman adalah durasi sesi di studio, bukan total waktu produksi. Jadwal ditahan sementara dan dikonfirmasi setelah pembayaran pre-order.</p></div>
-      <div className="pkg-modal__actions"><Button variant="text" onClick={() => setSelectedPackage(null)}>Batal</Button><Button onClick={() => { navigate(`/client/booking?package=${selectedPackage.id}`); setSelectedPackage(null) }}>Booking Paket</Button></div>
+      <div className="pkg-modal__actions"><Button variant="text" onClick={() => setSelectedPackage(null)}>Batal</Button><Button onClick={() => { navigate(`/client/buat-proyek?package=${selectedPackage.id}`); setSelectedPackage(null) }}>Booking Paket</Button></div>
     </div></Modal>}
   </div>
 }
