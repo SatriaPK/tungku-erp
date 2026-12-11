@@ -76,7 +76,7 @@ function ClientPackages({ user, onUserChange }: { user: AuthUser; onUserChange: 
     finally { setBusy(false) }
   }
 
-  return <div className="client-portal">
+  return <div className={`client-portal${isPackagePage ? ' client-portal--packages' : ''}`}>
     <a className="client-skip" href="#client-content">Lewati navigasi</a>
     <header className="client-navbar" data-figma-node="656:5546">
       <div className="client-navbar-left"><Link className="client-brand" to="/client"><span className="client-brand-mark"><img src={assets.logo} alt="" /></span><span>Tungku Studio</span></Link>

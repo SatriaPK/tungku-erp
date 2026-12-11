@@ -272,3 +272,15 @@
 .pkg-modal__warn svg { flex: 0 0 auto; color: #b8650f; }
 .pkg-modal__warn p { margin: 0; font-size: 13px; line-height: 1.45; }
 .pkg-modal__actions { display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #e3dcdb; padding-top: 16px; }
+
+/* Halaman Paket: navbar, judul, dan filter tetap; hanya daftar paket yang di-scroll. */
+@media (min-width: 761px) {
+  .client-portal--packages { height: 100svh; min-height: 0; overflow: hidden; }
+  .client-portal--packages .client-navbar { flex-shrink: 0; }
+  .client-portal--packages .client-content { display: flex; min-height: 0; flex-direction: column; padding-top: 32px; padding-bottom: 0; }
+  .client-portal--packages .client-page-heading { flex-shrink: 0; }
+  .client-portal--packages .pb { flex: 1; min-height: 0; margin-bottom: 0; align-items: stretch; }
+  .client-portal--packages .pb-side { position: static; align-self: start; max-height: 100%; overflow-y: auto; }
+  .client-portal--packages .pb-main { min-height: 0; overflow-y: auto; padding: 0 6px 32px 0; scrollbar-gutter: stable; }
+  .client-portal--packages .client-footer { display: none; }
+}
