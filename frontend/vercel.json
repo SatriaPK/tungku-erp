@@ -4,8 +4,8 @@
   "buildCommand": "node deploy/build-vercel.mjs",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://tungku-api.ethiodeploy.app/api/:path*" },
-    { "source": "/sanctum/:path*", "destination": "https://tungku-api.ethiodeploy.app/sanctum/:path*" },
+    { "source": "/api/:path*", "destination": "https://tungku-api.ethiodeploy.xyz/api/:path*" },
+    { "source": "/sanctum/:path*", "destination": "https://tungku-api.ethiodeploy.xyz/sanctum/:path*" },
     { "source": "/((?!api(?:/|$)|sanctum(?:/|$)).*)", "destination": "/index.html" }
   ],
   "headers": [
